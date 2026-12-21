@@ -1,0 +1,180 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { ActionMenu } from '../components/ActionMenu';
+import { MessageBubble } from '../components/MessageBubble';
+import { VoiceRecorderBar } from '../components/VoiceRecorderBar';
+import { Avatar, Banner, EmptyState, IconButton, Loading, Screen } from '../components/ui';
+import { colors, radius, spacing, type } from '../theme';
+import type { Message, RootStackParamList } from '../lib/types';
+import { useAuth } from '../context/AuthContext';
+import { useChat } from '../hooks/useChat';
+import { blockUser, deleteConversation, isBlockedByMe, unblockUser } from '../lib/actions';
+import { dayLabel } from '../lib/format';
+
+export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootStackParamList, 'Chat'>) {
+  const { conversationId, partner } = route.params;
+  const { session } = useAuth();
+  const me = session!.user.id;
+  const chat = useChat(conversationId, me);
+  const [text, setText] = useState('');
+  const [recording, setRecording] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [iBlocked, setIBlocked] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => { isBlockedByMe(me, partner.id).then(setIBlocked); }, [me, partner.id]);
+
+  const flash = useCallback((msg: string) => {
+    setNotice(msg);
+    setTimeout(() => setNotice((n) => (n === msg ? null : n)), 4000);
+  }, []);
+
+  const send = async () => {
+    const body = text;
+    if (!body.trim()) return;
+    setText('');
+    const err = await chat.sendText(body);
+    if (err) flash(err);
+  };
+
+  const onVoiceSend = async (draft: { uri: string; durationMs: number }) => {
+    setRecording(false);
+    const err = await chat.sendVoice(draft);
+    if (err) flash(err);
+  };
+
+  const onRetry = async (m: Message) => { const err = await chat.retry(m); if (err) flash(err); };
+  const onDiscard = (m: Message) => Alert.alert('Delete unsent message?', undefined, [
+    { text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => chat.discardFailed(m) },
+  ]);
+
+  const toggleBlock = () => {
+    if (iBlocked) {
+      unblockUser(me, partner.id).then((r) => { if (r.error) Alert.alert('Error', r.error); else setIBlocked(false); });
+      return;
+    }
+    Alert.alert(`Block ${partner.display_name}?`, 'They will no longer be able to message you.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Block', style: 'destructive', onPress: async () => {
+        const r = await blockUser(me, partner.id);
+        if (r.error) Alert.alert('Error', r.error); else setIBlocked(true);
+      } },
+    ]);
+  };
+
+  const removeConversation = () => Alert.alert('Delete conversation?', 'This clears the chat from your account. They keep their copy.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Delete', style: 'destructive', onPress: async () => {
+      const r = await deleteConversation(conversationId);
+      if (r.error) Alert.alert('Error', r.error); else navigation.popToTop();
+    } },
+  ]);
+
+  const data = chat.messages;
+  const hasText = text.trim().length > 0;
+
+  return (
+    <Screen>
+      <View style={s.header}>
+        <IconButton name="chevron-back" label="Go back" size={26} onPress={() => navigation.goBack()} />
+        <Pressable style={s.who} accessibilityRole="button" accessibilityLabel={`View ${partner.display_name}'s profile`}
+          onPress={() => navigation.navigate('UserProfile', { profile: partner, conversationId })}>
+          <Avatar name={partner.display_name} size={38} />
+          <View style={{ flex: 1 }}>
+            <Text style={s.name} numberOfLines={1}>{partner.display_name}</Text>
+            <Text style={s.handle} numberOfLines={1}>@{partner.username}</Text>
+          </View>
+        </Pressable>
+        <IconButton name="ellipsis-vertical" label="More options" onPress={() => setMenu(true)} />
+      </View>
+
+      {!chat.online ? <Banner text="You're offline. Reconnecting…" /> : null}
+      {chat.error ? <Banner text={chat.error} action="Retry" onAction={chat.reload} /> : null}
+      {notice ? <Banner text={notice} /> : null}
+
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {chat.loading ? <Loading /> : (
+          <FlatList
+            inverted
+            data={data}
+            keyExtractor={(m) => m.client_id + m.sender_id}
+            contentContainerStyle={data.length === 0 ? { flexGrow: 1 } : { paddingVertical: spacing.sm }}
+            onEndReached={chat.loadMore}
+            onEndReachedThreshold={0.4}
+            keyboardShouldPersistTaps="handled"
+            ListFooterComponent={chat.loadingMore ? <ActivityIndicator color={colors.white} style={{ margin: spacing.lg }} /> : null}
+            ListEmptyComponent={
+              <View style={{ flex: 1, transform: [{ scaleY: -1 }] }}>
+                <EmptyState icon="hand-left-outline" title={`Say hi to ${partner.display_name}`} message="Send a message or record a voice note to start the conversation." />
+              </View>
+            }
+            renderItem={({ item, index }) => {
+              const older = data[index + 1];
+              const showDay = !older || new Date(older.created_at).toDateString() !== new Date(item.created_at).toDateString();
+              return (
+                <View>
+                  {showDay ? <Text style={s.day}>{dayLabel(item.created_at)}</Text> : null}
+                  <MessageBubble message={item} mine={item.sender_id === me} onRetry={onRetry} onLongPress={onDiscard} />
+                </View>
+              );
+            }}
+          />
+        )}
+
+        {iBlocked ? (
+          <View style={s.blocked}>
+            <Text style={s.blockedText}>You blocked this user.</Text>
+            <Pressable accessibilityRole="button" onPress={toggleBlock}><Text style={s.unblock}>Unblock</Text></Pressable>
+          </View>
+        ) : recording ? (
+          <VoiceRecorderBar onCancel={() => setRecording(false)} onSend={onVoiceSend} onError={flash} />
+        ) : (
+          <View style={s.composer}>
+            <View style={s.inputWrap}>
+              <TextInput
+                value={text} onChangeText={setText} multiline maxLength={4000}
+                placeholder="Message" placeholderTextColor={colors.textMuted}
+                accessibilityLabel="Message input" style={s.input} />
+            </View>
+            {hasText ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Send message" onPress={send} style={s.sendBtn}>
+                <Ionicons name="arrow-up" size={22} color={colors.onWhite} />
+              </Pressable>
+            ) : (
+              <Pressable accessibilityRole="button" accessibilityLabel="Record voice message" onPress={() => setRecording(true)} style={s.sendBtn}>
+                <Ionicons name="mic" size={22} color={colors.onWhite} />
+              </Pressable>
+            )}
+          </View>
+        )}
+      </KeyboardAvoidingView>
+
+      <ActionMenu
+        visible={menu} title={partner.display_name} onClose={() => setMenu(false)}
+        items={[
+          { label: 'View profile', icon: 'person-outline', onPress: () => navigation.navigate('UserProfile', { profile: partner, conversationId }) },
+          { label: iBlocked ? 'Unblock user' : 'Block user', icon: 'ban-outline', onPress: toggleBlock },
+          { label: 'Report user', icon: 'flag-outline', onPress: () => navigation.navigate('ReportUser', { profile: partner, conversationId }) },
+          { label: 'Delete conversation', icon: 'trash-outline', onPress: removeConversation },
+        ]}
+      />
+    </Screen>
+  );
+}
+
+const s = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', height: 60, paddingHorizontal: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  who: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  name: { color: colors.text, ...type.heading },
+  handle: { color: colors.textMuted, ...type.tiny },
+  day: { alignSelf: 'center', color: colors.textMuted, ...type.tiny, marginVertical: spacing.md, paddingHorizontal: 12, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.surface, overflow: 'hidden' },
+  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  inputWrap: { flex: 1, backgroundColor: colors.surfaceRaised, borderRadius: 24, paddingHorizontal: 16, minHeight: 46, maxHeight: 140, justifyContent: 'center' },
+  input: { color: colors.text, fontSize: 16, paddingVertical: 10, maxHeight: 130 },
+  sendBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  blocked: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.lg, padding: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  blockedText: { color: colors.textMuted, ...type.body },
+  unblock: { color: colors.text, fontWeight: '700', fontSize: 15 },
+});
