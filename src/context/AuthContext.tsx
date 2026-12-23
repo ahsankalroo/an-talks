@@ -145,8 +145,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const uploadAvatar: AuthValue['uploadAvatar'] = useCallback(async (uri) => {
     if (!userId) return { error: 'You are signed out.' };
     try {
+      // React Native's Blob upload can fail on some Android image-picker URIs.
+      // Upload an ArrayBuffer instead, which Supabase Storage supports directly.
       const response = await fetch(uri);
-      const file = await response.blob();
+      if (!response.ok) return { error: 'Could not read the selected picture. Please choose it again.' };
+      const file = await response.arrayBuffer();
       const path = `${userId}/${Date.now()}.jpg`;
       const { error } = await supabase.storage.from('avatars').upload(path, file, {
         contentType: 'image/jpeg', cacheControl: '3600',
