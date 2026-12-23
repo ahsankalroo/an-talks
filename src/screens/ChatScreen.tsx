@@ -261,6 +261,17 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
               </Pressable>
             )}
           </View>
+          {emojiOpen ? (
+            <View style={s.emojiPanel}>
+              <TextInput value={emojiSearch} onChangeText={setEmojiSearch} placeholder="Search emoji" placeholderTextColor={colors.textMuted} style={s.emojiSearch} />
+              {!emojiSearch ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.emojiCategories}>
+                {Object.keys(EMOJI_GROUPS).map((category) => <Pressable key={category} onPress={() => setEmojiCategory(category)} style={[s.emojiCategory, emojiCategory === category && s.emojiCategoryActive]}><Text style={s.emojiCategoryText}>{category}</Text></Pressable>)}
+              </ScrollView> : null}
+              <ScrollView style={{ maxHeight: 240 }} contentContainerStyle={s.emojiGrid}>
+                {emojiList.map((emoji, index) => <Text key={emoji + index} onPress={() => { setText((v) => v + emoji); setEmojiSearch(''); }} style={s.emoji}>{emoji}</Text>)}
+              </ScrollView>
+            </View>
+          ) : null}
           </View>
           </>
         )}
