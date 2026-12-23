@@ -146,7 +146,7 @@ export function Row({ icon, label, value, onPress, right }: {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={!onPress} onPress={onPress}
       style={({ pressed }) => [s.row, pressed && { backgroundColor: colors.surface }]}>
-      <Ionicons name={icon} size={20} color={colors.text} />
+      <Ionicons name={icon} size={20} color={colors.white} />
       <Text style={s.rowLabel}>{label}</Text>
       {value ? <Text style={s.rowValue}>{value}</Text> : null}
       {right ?? (onPress ? <Ionicons name="chevron-forward" size={18} color={colors.textMuted} /> : null)}
