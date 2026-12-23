@@ -39,3 +39,19 @@ export async function reportUser(me: string, reportedId: string, reason: ReportR
   });
   return { error: error ? 'Could not send your report. Please try again.' : null };
 }
+
+
+export async function sendMessageRequest(otherId: string): Promise<{ id: string | null; error: string | null }> {
+  const { data, error } = await supabase.rpc('send_message_request', { other: otherId });
+  if (error) {
+    if (/blocked/i.test(error.message)) return { id: null, error: "You can't message this user." };
+    return { id: null, error: 'Could not send the request. Please try again.' };
+  }
+  return { id: data as string, error: null };
+}
+
+export async function respondMessageRequest(requestId: string, accept: boolean): Promise<{ conversationId: string | null; error: string | null }> {
+  const { data, error } = await supabase.rpc('respond_message_request', { request_id: requestId, accept });
+  if (error) return { conversationId: null, error: 'Could not update this request. Please try again.' };
+  return { conversationId: data as string | null, error: null };
+}
