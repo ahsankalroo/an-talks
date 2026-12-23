@@ -56,7 +56,7 @@ export function MessageRequestsScreen({ navigation }: NativeStackScreenProps<Roo
           renderItem={({item}) => (
             <View style={s.row}>
               <Pressable style={s.person} onPress={() => navigation.navigate('UserProfile',{profile:item.profile})}>
-                <Avatar name={item.profile.display_name} size={48} />
+                <Avatar name={item.profile.display_name} size={48} uri={item.profile.avatar_url} />
                 <View style={{flex:1}}>
                   <Text style={s.name}>{item.profile.display_name}</Text>
                   <Text style={s.handle}>@{item.profile.username}</Text>
