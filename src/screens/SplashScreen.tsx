@@ -1,29 +1,17 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
-import { colors } from '../theme';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 export function SplashScreen() {
-  const opacity = useRef(new Animated.Value(0)).current;
-  const scale = useRef(new Animated.Value(0.92)).current;
-  useEffect(() => {
-    Animated.parallel([
-      Animated.timing(opacity, { toValue: 1, duration: 600, useNativeDriver: true }),
-      Animated.spring(scale, { toValue: 1, friction: 7, useNativeDriver: true }),
-    ]).start();
-  }, [opacity, scale]);
   return (
     <View style={s.root}>
-      <Animated.Image
-        source={require('../../assets/logo.png')}
-        accessibilityLabel="AN TALKS"
-        style={[s.logo, { opacity, transform: [{ scale }] }]}
-        resizeMode="contain"
-      />
+      <Text style={s.mark}>AN</Text>
+      <Text style={s.wordmark}>TALKS</Text>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center' },
-  logo: { width: 240, height: 240 },
+  root: { flex: 1, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
+  mark: { color: '#FFFFFF', fontSize: 68, fontWeight: '800', letterSpacing: -4 },
+  wordmark: { color: '#FFFFFF', fontSize: 17, fontWeight: '600', letterSpacing: 8, marginTop: 4, marginLeft: 8 },
 });
