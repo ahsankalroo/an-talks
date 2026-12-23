@@ -11,9 +11,8 @@ type AuthValue = {
   session: Session | null;
   profile: Profile | null;
   loading: boolean; // initial session + profile restore
-  signUp: (email: string, password: string) => Promise<Result & { needsConfirmation?: boolean }>;
+  signUp: (email: string, password: string) => Promise<Result>;
   signIn: (email: string, password: string) => Promise<Result>;
-  resendConfirmation: (email: string) => Promise<Result>;
   signOut: () => Promise<void>;
   createProfile: (p: { username: string; displayName: string; bio: string }) => Promise<Result>;
   updateProfile: (p: { displayName: string; bio: string }) => Promise<Result>;
@@ -95,15 +94,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       options: { emailRedirectTo: 'antalks://auth/callback' },
     });
     if (error) return { error: friendlyAuthError(error.message) };
-    return { error: null, needsConfirmation: !data.session };
-  }, []);
-
-  const resendConfirmation: AuthValue['resendConfirmation'] = useCallback(async (email) => {
-    const { error } = await supabase.auth.resend({
-      type: 'signup', email: email.trim(),
-      options: { emailRedirectTo: 'antalks://auth/callback' },
-    });
-    return { error: error ? friendlyAuthError(error.message) : null };
+    if (!data.session) return { error: 'Email verification is still enabled. Turn off Confirm email in Supabase Auth settings, then try again.' };
+    return { error: null };
   }, []);
 
   const signIn: AuthValue['signIn'] = useCallback(async (email, password) => {
@@ -151,8 +143,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<AuthValue>(() => ({
     session, profile,
     loading: !sessionReady || !profileReady,
-    signUp, signIn, resendConfirmation, signOut, createProfile, updateProfile, isUsernameTaken,
-  }), [session, profile, sessionReady, profileReady, signUp, signIn, resendConfirmation, signOut, createProfile, updateProfile, isUsernameTaken]);
+    signUp, signIn, signOut, createProfile, updateProfile, isUsernameTaken,
+  }), [session, profile, sessionReady, profileReady, signUp, signIn, signOut, createProfile, updateProfile, isUsernameTaken]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
