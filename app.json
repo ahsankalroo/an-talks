@@ -4,18 +4,18 @@
     "slug": "an-talks-",
     "version": "1.0.1",
     "orientation": "portrait",
-    "icon": "./assets/antalks-icon.jpg",
+    "icon": "./assets/antalks-icon.png",
     "userInterfaceStyle": "dark",
     "scheme": "antalks",
     "splash": {
-      "image": "./assets/antalks-icon.jpg",
+      "image": "./assets/antalks-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#000000"
     },
     "android": {
       "package": "com.antalks.app",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/antalks-icon.jpg",
+        "foregroundImage": "./assets/antalks-icon.png",
         "backgroundColor": "#000000"
       },
       "permissions": [
