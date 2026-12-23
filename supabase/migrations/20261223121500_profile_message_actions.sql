@@ -2,8 +2,8 @@
 alter table public.profiles drop constraint if exists profiles_check;
 alter table public.profiles add constraint profiles_avatar_url_check check (
  avatar_url is null or avatar_url ~ (
-  '^https://iaaondzxuomfvequfjay\\.supabase\\.co/storage/v1/object/public/avatars/'
-  || id::text || '/[0-9a-f-]{36}\\.(jpg|png|webp)$'
+  '^https://iaaondzxuomfvequfjay[.]supabase[.]co/storage/v1/object/public/avatars/'
+  || id::text || '/[0-9a-f-]{36}[.](jpg|png|webp)$'
  )
 );
 alter table public.messages add column if not exists edited_at timestamptz;
