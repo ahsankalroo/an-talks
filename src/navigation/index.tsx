@@ -9,6 +9,7 @@ import { LoginScreen, RegisterScreen } from '../screens/AuthScreens';
 import { EditProfileScreen, ProfileSetupScreen } from '../screens/ProfileScreens';
 import { ChatsScreen } from '../screens/ChatsScreen';
 import { SearchScreen } from '../screens/SearchScreen';
+import { MessageRequestsScreen } from '../screens/MessageRequestsScreen';
 import { ChatScreen } from '../screens/ChatScreen';
 import { UserProfileScreen } from '../screens/UserProfileScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
@@ -40,6 +41,7 @@ export function RootNavigator({ showOnboarding }: { showOnboarding: boolean }) {
           <>
             <Stack.Screen name="Chats" component={ChatsScreen} />
             <Stack.Screen name="Search" component={SearchScreen} />
+            <Stack.Screen name="MessageRequests" component={MessageRequestsScreen} />
             <Stack.Screen name="Chat" component={ChatScreen} />
             <Stack.Screen name="UserProfile" component={UserProfileScreen} />
             <Stack.Screen name="Settings" component={SettingsScreen} />
