@@ -57,12 +57,11 @@ jobs:
           python3 - <<'PY'
           from PIL import Image, ImageStat
           im = Image.open('assets/logo.jpg').convert('RGB')
-          w, h = im.size
-          # The supplied artwork is centered in a blue rounded square on black.
-          crop = im.crop((int(w*0.19), int(h*0.19), int(w*0.81), int(h*0.81)))
+          # Keep the complete supplied blue rounded-square artwork, but scale it
+          # down and center it so a generous, even blue margin remains on every side.
           base = Image.new('RGB', (1024, 1024), (5, 143, 234))
-          crop.thumbnail((900, 900), Image.Resampling.LANCZOS)
-          base.paste(crop, ((1024-crop.width)//2, (1024-crop.height)//2))
+          im.thumbnail((760, 760), Image.Resampling.LANCZOS)
+          base.paste(im, ((1024-im.width)//2, (1024-im.height)//2))
           base.save('assets/antalks-icon.png', 'PNG', optimize=True)
           PY
 
