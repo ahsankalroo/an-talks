@@ -32,7 +32,6 @@ export function RegisterScreen({ navigation }: NativeStackScreenProps<RootStackP
   const [confirm, setConfirm] = useState('');
   const [errors, setErrors] = useState<{ email?: string; password?: string; confirm?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
-  const [confirmSent, setConfirmSent] = useState(false);
 
   const submit = async () => {
     if (busy) return;
@@ -44,17 +43,8 @@ export function RegisterScreen({ navigation }: NativeStackScreenProps<RootStackP
     const res = await signUp(email, password);
     setBusy(false);
     if (res.error) { setErrors({ form: res.error }); return; }
-    if (res.needsConfirmation) setConfirmSent(true);
-    // else: session exists → navigator moves on to Profile setup automatically
   };
 
-  if (confirmSent) {
-    return (
-      <AuthShell title="Check your email" subtitle={`We sent a confirmation link to ${email.trim()}. Open it, then log in.`} showBack={false}>
-        <Button title="Go to log in" onPress={() => navigation.replace('Login')} />
-      </AuthShell>
-    );
-  }
 
   return (
     <AuthShell title="Create account" subtitle="Join AN TALKS in a minute." showBack={navigation.canGoBack()}>
@@ -72,21 +62,12 @@ export function RegisterScreen({ navigation }: NativeStackScreenProps<RootStackP
 }
 
 export function LoginScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Login'>) {
-  const { signIn, resendConfirmation } = useAuth();
+  const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState('');
 
-  const resend = async () => {
-    const emailError = validateEmail(email);
-    if (emailError) { setErrors({ email: emailError }); return; }
-    setBusy(true);
-    const res = await resendConfirmation(email);
-    setBusy(false);
-    setNotice(res.error ?? 'A new confirmation email has been sent. Check your inbox and spam folder.');
-  };
 
   const submit = async () => {
     if (busy) return;
@@ -106,9 +87,7 @@ export function LoginScreen({ navigation }: NativeStackScreenProps<RootStackPara
       <TextField label="Password" value={password} onChangeText={setPassword} error={errors.password} secure
         autoCapitalize="none" autoComplete="current-password" textContentType="password" onSubmitEditing={submit} returnKeyType="done" />
       {errors.form ? <Text style={s.formErr}>{errors.form}</Text> : null}
-      {notice ? <Text style={s.formErr}>{notice}</Text> : null}
       <Button title="Log in" onPress={submit} loading={busy} />
-      <Button title="Resend confirmation email" variant="ghost" onPress={resend} style={{ marginTop: spacing.sm }} />
       <Button title="Create an account" variant="ghost" onPress={() => navigation.replace('Register')} style={{ marginTop: spacing.sm }} />
     </AuthShell>
   );
