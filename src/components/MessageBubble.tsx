@@ -11,41 +11,34 @@ function Receipt({ message }: { message: Message }) {
   const st = receiptState(message);
   const c = colors.onWhite;
   const label = { sending: 'Sending', failed: 'Failed', sent: 'Sent', delivered: 'Delivered', read: 'Read' }[st];
-  const icon = st === 'sending' ? 'time-outline' : st === 'failed' ? 'alert-circle-outline'
-    : st === 'sent' ? 'checkmark' : 'checkmark-done';
-  return (
-    <View style={s.receipt} accessible accessibilityLabel={label}>
-      <Ionicons name={icon} size={14} color={c} style={{ opacity: st === 'read' ? 1 : 0.55 }} />
-      {st === 'read' ? <Text style={[s.metaText, { color: c }]}>Read</Text> : null}
-    </View>
-  );
+  const icon = st === 'sending' ? 'time-outline' : st === 'failed' ? 'alert-circle-outline' : st === 'sent' ? 'checkmark' : 'checkmark-done';
+  return <View style={s.receipt} accessible accessibilityLabel={label}>
+    <Ionicons name={icon} size={14} color={c} style={{ opacity: st === 'read' ? 1 : 0.55 }} />
+    {st === 'read' ? <Text style={[s.metaText, { color: c }]}>Read</Text> : null}
+  </View>;
 }
 
 export function MessageBubble({ message, mine, onRetry, onLongPress }: {
   message: Message; mine: boolean; onRetry: (m: Message) => void; onLongPress?: (m: Message) => void;
 }) {
   const failed = Boolean(message.failed);
-  return (
-    <View style={[s.wrap, mine ? s.wrapMine : s.wrapTheirs]}>
-      <Pressable
-        onPress={failed ? () => onRetry(message) : undefined}
-        onLongPress={failed ? () => onLongPress?.(message) : undefined}
-        accessibilityRole={failed ? 'button' : undefined}
-        accessibilityLabel={failed ? 'Message failed. Tap to retry' : undefined}
-        style={[s.bubble, mine ? s.mine : s.theirs, failed && { borderWidth: 1, borderColor: colors.textMuted }]}>
-        {message.kind === 'voice'
-          ? <VoicePlayer message={message} mine={mine} />
-          : <Text style={[s.text, { color: mine ? colors.onWhite : colors.text }]}>{message.body}</Text>}
-        <View style={s.meta}>
-          <Text style={[s.metaText, { color: mine ? colors.onWhite : colors.textMuted, opacity: mine ? 0.55 : 1 }]}>
-            {formatClock(message.created_at)}
-          </Text>
-          {mine ? <Receipt message={message} /> : null}
-        </View>
-      </Pressable>
-      {failed ? <Text style={s.failed}>Not sent · tap to retry · hold to delete</Text> : null}
-    </View>
-  );
+  return <View style={[s.wrap, mine ? s.wrapMine : s.wrapTheirs]}>
+    <Pressable onPress={failed ? () => onRetry(message) : undefined}
+      onLongPress={onLongPress ? () => onLongPress(message) : undefined}
+      accessibilityRole={failed ? 'button' : undefined}
+      accessibilityLabel={failed ? 'Message failed. Tap to retry' : undefined}
+      style={[s.bubble, mine ? s.mine : s.theirs, failed && { borderWidth: 1, borderColor: colors.textMuted }]}>
+      {message.kind === 'voice' ? <VoicePlayer message={message} mine={mine} />
+        : <Text style={[s.text, { color: mine ? colors.onWhite : colors.text }]}>{message.body}</Text>}
+      <View style={s.meta}>
+        <Text style={[s.metaText, { color: mine ? colors.onWhite : colors.textMuted, opacity: mine ? 0.55 : 1 }]}>
+          {formatClock(message.created_at)}{message.edited_at ? ' · edited' : ''}
+        </Text>
+        {mine ? <Receipt message={message} /> : null}
+      </View>
+    </Pressable>
+    {failed ? <Text style={s.failed}>Not sent · tap to retry · hold to delete</Text> : null}
+  </View>;
 }
 
 const s = StyleSheet.create({

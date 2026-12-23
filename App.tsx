@@ -7,11 +7,14 @@ import { RootNavigator } from './src/navigation';
 import { SplashScreen } from './src/screens/SplashScreen';
 import { ONBOARDED_KEY } from './src/screens/OnboardingScreen';
 import { APP_FONT_KEY, applyAppFont } from './src/lib/font';
+import { useFonts } from '@expo-google-fonts/noto-nastaliq-urdu/useFonts';
+import { NotoNastaliqUrdu_400Regular } from '@expo-google-fonts/noto-nastaliq-urdu/400Regular';
 
 const MIN_SPLASH_MS = 1200;
 
 function Gate() {
   const { loading } = useAuth();
+  const [urduFontLoaded] = useFonts({ NotoNastaliqUrdu_400Regular });
   const [minElapsed, setMinElapsed] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
 
@@ -22,7 +25,7 @@ function Gate() {
     return () => clearTimeout(t);
   }, []);
 
-  if (loading || !minElapsed || showOnboarding === null) return <SplashScreen />;
+  if (loading || !minElapsed || showOnboarding === null || !urduFontLoaded) return <SplashScreen />;
   return <RootNavigator showOnboarding={showOnboarding} />;
 }
 

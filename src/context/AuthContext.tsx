@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Linking } from 'react-native';
+import * as Crypto from 'expo-crypto';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import type { Profile } from '../lib/types';
@@ -137,7 +138,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { data, error } = await supabase.from('profiles')
       .update({ display_name: displayName.trim(), bio: bio.trim(), ...(avatarUrl !== undefined ? { avatar_url: avatarUrl } : {}) })
       .eq('id', userId).select('*').single();
-    if (error) return { error: 'Could not update your profile. Please try again.' };
+    if (error) return { error: `Profile update failed: ${error.message}` };
     setProfile(data as Profile);
     return { error: null };
   }, [userId]);
@@ -153,7 +154,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const mime = (selectedMimeType || response.headers.get('content-type') || 'image/jpeg').split(';')[0].toLowerCase();
       const safeMime = ['image/jpeg', 'image/png', 'image/webp'].includes(mime) ? mime : 'image/jpeg';
       const extension = safeMime === 'image/png' ? 'png' : safeMime === 'image/webp' ? 'webp' : 'jpg';
-      const path = `${userId}/${Date.now()}.${extension}`;
+      const path = `${userId}/${Crypto.randomUUID()}.${extension}`;
       const { error } = await supabase.storage.from('avatars').upload(path, file, {
         contentType: safeMime, cacheControl: '3600', upsert: true,
       });

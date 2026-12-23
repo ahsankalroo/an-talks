@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, ImageBackground, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
+import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ActionMenu } from '../components/ActionMenu';
@@ -30,6 +31,11 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
   const [localName, setLocalNameState] = useState(partner.display_name);
   const [nameEditor, setNameEditor] = useState(false);
   const [nameDraft, setNameDraft] = useState(partner.display_name);
+  const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
+  const [messageMenu, setMessageMenu] = useState(false);
+  const [editModal, setEditModal] = useState(false);
+  const [editDraft, setEditDraft] = useState('');
+  const [emojiOpen, setEmojiOpen] = useState(false);
 
   useEffect(() => {
     AsyncStorage.getItem(`antalks.wallpaper.${conversationId}`).then(setWallpaper).catch(() => setWallpaper(null));
@@ -83,6 +89,42 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
   const onDiscard = (m: Message) => Alert.alert('Delete unsent message?', undefined, [
     { text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => chat.discardFailed(m) },
   ]);
+
+  const onMessageLongPress = (m: Message) => {
+    if (m.failed) { onDiscard(m); return; }
+    setSelectedMessage(m);
+    setMessageMenu(true);
+  };
+
+  const copySelectedMessage = async () => {
+    if (selectedMessage?.body) await Clipboard.setStringAsync(selectedMessage.body);
+    setMessageMenu(false);
+  };
+
+  const saveEditedMessage = async () => {
+    if (!selectedMessage || !editDraft.trim()) return;
+    const error = await chat.editMessage(selectedMessage.id, editDraft);
+    if (error) flash(error);
+    else setEditModal(false);
+  };
+
+  const confirmDeleteMessage = (everyone: boolean) => {
+    if (!selectedMessage) return;
+    const messageId = selectedMessage.id;
+    Alert.alert(everyone ? 'Delete for everyone?' : 'Delete for me?', everyone
+      ? 'This message will be removed for both people.'
+      : 'This message will only be hidden from your account.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: async () => {
+        const error = everyone
+          ? await chat.deleteForEveryone(messageId)
+          : await chat.deleteForMe(messageId);
+        if (error) flash(error);
+      } },
+    ]);
+  };
+
+  const EMOJIS = ['😀','😃','😄','😁','😆','😅','😂','🤣','🥹','😊','😍','🥰','😘','😎','🤩','🤔','😭','😢','😡','👍','👎','👏','🙏','❤️','🩷','💔','🔥','✨','🎉','💯','🌹','🤝','🙌','🥳','😴','🤗'];
 
   const toggleBlock = () => {
     if (iBlocked) {
@@ -151,7 +193,7 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
               return (
                 <View>
                   {showDay ? <Text style={s.day}>{dayLabel(item.created_at)}</Text> : null}
-                  <MessageBubble message={item} mine={item.sender_id === me} onRetry={onRetry} onLongPress={onDiscard} />
+                  <MessageBubble message={item} mine={item.sender_id === me} onRetry={onRetry} onLongPress={onMessageLongPress} />
                 </View>
               );
             }}
@@ -167,7 +209,16 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
         ) : recording ? (
           <VoiceRecorderBar onCancel={() => setRecording(false)} onSend={onVoiceSend} onError={flash} />
         ) : (
+          <>
+          {emojiOpen ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: colors.surface, gap: 8 }}>
+              {EMOJIS.map((emoji) => <Text key={emoji} onPress={() => { setText((v) => v + emoji); setEmojiOpen(false); }} style={{ fontSize: 25, padding: 3 }}>{emoji}</Text>)}
+            </View>
+          ) : null}
           <View style={s.composer}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Open emoji picker" onPress={() => setEmojiOpen((v) => !v)} style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="happy-outline" size={25} color={colors.textSecondary} />
+            </Pressable>
             <View style={s.inputWrap}>
               <TextInput
                 value={text} onChangeText={setText} multiline maxLength={4000}
@@ -184,6 +235,7 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
               </Pressable>
             )}
           </View>
+          </>
         )}
       </KeyboardAvoidingView>
 
@@ -196,6 +248,29 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
             <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 18 }}>
               <Text onPress={() => setNameEditor(false)} style={{ color: colors.textSecondary, padding: 8 }}>Cancel</Text>
               <Text onPress={saveLocalName} style={{ color: colors.text, fontWeight: '700', padding: 8 }}>Save</Text>
+            </View>
+          </View>
+        </View>
+      </Modal>
+      <ActionMenu
+        visible={messageMenu}
+        title="Message options"
+        onClose={() => setMessageMenu(false)}
+        items={[
+          ...(selectedMessage?.body ? [{ label: 'Copy message', icon: 'copy-outline' as const, onPress: copySelectedMessage }] : []),
+          ...(selectedMessage && selectedMessage.sender_id === me && selectedMessage.kind === 'text' ? [{ label: 'Edit message', icon: 'create-outline' as const, onPress: () => { setEditDraft(selectedMessage.body ?? ''); setEditModal(true); } }] : []),
+          { label: 'Delete for me', icon: 'trash-outline', onPress: () => confirmDeleteMessage(false) },
+          ...(selectedMessage?.sender_id === me ? [{ label: 'Delete for everyone', icon: 'trash-bin-outline' as const, onPress: () => confirmDeleteMessage(true) }] : []),
+        ]}
+      />
+      <Modal visible={editModal} transparent animationType="fade" onRequestClose={() => setEditModal(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.78)', justifyContent: 'center', padding: 22 }}>
+          <View style={{ backgroundColor: colors.surfaceRaised, borderRadius: 18, padding: 18, gap: 14 }}>
+            <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700' }}>Edit message</Text>
+            <TextInput multiline value={editDraft} onChangeText={setEditDraft} maxLength={4000} style={{ color: colors.text, minHeight: 90, borderWidth: 1, borderColor: colors.borderStrong, borderRadius: 10, padding: 12, textAlignVertical: 'top' }} />
+            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 18 }}>
+              <Text onPress={() => setEditModal(false)} style={{ color: colors.textSecondary, padding: 8 }}>Cancel</Text>
+              <Text onPress={saveEditedMessage} style={{ color: colors.text, fontWeight: '700', padding: 8 }}>Save</Text>
             </View>
           </View>
         </View>
