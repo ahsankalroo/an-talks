@@ -51,8 +51,10 @@ jobs:
           npm run typecheck
           npm run lint
 
-      - name: Prepare app icon image
-        run: cp assets/logo.jpg assets/antalks-icon.jpg
+      - name: Normalize app icon image
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 -c "from PIL import Image; Image.open('assets/logo.jpg').convert('RGB').save('assets/antalks-icon.png', format='PNG', optimize=True)"
 
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install --non-interactive
