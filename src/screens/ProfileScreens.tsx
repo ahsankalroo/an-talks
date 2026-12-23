@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import * as ImagePicker from 'expo-image-picker';
+import { Alert } from 'react-native';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Avatar, Button, Header, Screen, TextField } from '../components/ui';
@@ -9,10 +11,11 @@ import { normalizeUsername, validateBio, validateDisplayName, validateUsername }
 
 /** Profile setup (first run) and Edit profile share one form. The username can only be chosen once. */
 function ProfileForm({ mode, onDone }: { mode: 'setup' | 'edit'; onDone?: () => void }) {
-  const { profile, createProfile, updateProfile, isUsernameTaken, signOut } = useAuth();
+  const { profile, createProfile, updateProfile, uploadAvatar, isUsernameTaken, signOut } = useAuth();
   const [username, setUsername] = useState(profile?.username ?? '');
   const [displayName, setDisplayName] = useState(profile?.display_name ?? '');
   const [bio, setBio] = useState(profile?.bio ?? '');
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(profile?.avatar_url ?? null);
   const [errors, setErrors] = useState<{ username?: string; name?: string; bio?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
   const checkSeq = useRef(0);
@@ -30,6 +33,18 @@ function ProfileForm({ mode, onDone }: { mode: 'setup' | 'edit'; onDone?: () => 
     return () => clearTimeout(t);
   }, [username, mode, isUsernameTaken]);
 
+  const pickAvatar = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) { Alert.alert('Permission needed', 'Allow photo access to choose a profile picture.'); return; }
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: true, aspect: [1, 1], quality: 0.8 });
+    if (result.canceled || !result.assets[0]?.uri) return;
+    setBusy(true);
+    const uploaded = await uploadAvatar(result.assets[0].uri);
+    setBusy(false);
+    if (uploaded.error || !uploaded.url) { Alert.alert('Upload failed', uploaded.error ?? 'Please try again.'); return; }
+    setAvatarUrl(uploaded.url);
+  };
+
   const submit = async () => {
     if (busy) return;
     const e = {
@@ -41,8 +56,8 @@ function ProfileForm({ mode, onDone }: { mode: 'setup' | 'edit'; onDone?: () => 
     if (e.username || e.name || e.bio) return;
     setBusy(true);
     const res = mode === 'setup'
-      ? await createProfile({ username, displayName, bio })
-      : await updateProfile({ displayName, bio });
+      ? await createProfile({ username, displayName, bio, avatarUrl })
+      : await updateProfile({ displayName, bio, avatarUrl });
     setBusy(false);
     if (res.error) { setErrors({ form: res.error }); return; }
     onDone?.();
@@ -54,7 +69,8 @@ function ProfileForm({ mode, onDone }: { mode: 'setup' | 'edit'; onDone?: () => 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
           <View style={{ alignItems: 'center', marginBottom: spacing.xl }}>
-            <Avatar name={displayName || username || '?'} size={88} />
+            <Avatar name={displayName || username || '?'} size={88} uri={avatarUrl} />
+            <Button title={avatarUrl ? 'Change profile picture' : 'Add profile picture'} variant="secondary" icon="image-outline" onPress={pickAvatar} loading={busy} style={{ marginTop: spacing.md }} />
           </View>
           {mode === 'setup' ? (
             <TextField label="Username" value={username} onChangeText={(t) => setUsername(normalizeUsername(t))}
