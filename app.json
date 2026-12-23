@@ -21,8 +21,7 @@
       "permissions": [
         "RECORD_AUDIO",
         "POST_NOTIFICATIONS"
-      ],
-      "softwareKeyboardLayoutMode": "resize"
+      ]
     },
     "ios": {
       "bundleIdentifier": "com.antalks.app",

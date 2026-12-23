@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, ImageBackground, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, ImageBackground, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,6 +14,7 @@ import { useAuth } from '../context/AuthContext';
 import { useChat } from '../hooks/useChat';
 import { blockUser, deleteConversation, isBlockedByMe, unblockUser } from '../lib/actions';
 import { dayLabel } from '../lib/format';
+import { getLocalNames, setLocalName } from '../lib/localNames';
 
 export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootStackParamList, 'Chat'>) {
   const { conversationId, partner } = route.params;
@@ -26,10 +27,21 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
   const [iBlocked, setIBlocked] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [wallpaper, setWallpaper] = useState<string | null>(null);
+  const [localName, setLocalNameState] = useState(partner.display_name);
+  const [nameEditor, setNameEditor] = useState(false);
+  const [nameDraft, setNameDraft] = useState(partner.display_name);
 
   useEffect(() => {
     AsyncStorage.getItem(`antalks.wallpaper.${conversationId}`).then(setWallpaper).catch(() => setWallpaper(null));
-  }, [conversationId]);
+    getLocalNames().then((names) => { const saved = names[partner.id]; if (saved) setLocalNameState(saved); });
+  }, [conversationId, partner.id]);
+
+  const saveLocalName = async () => {
+    const clean = nameDraft.trim();
+    await setLocalName(partner.id, clean);
+    setLocalNameState(clean || partner.display_name);
+    setNameEditor(false);
+  };
 
   const chooseWallpaper = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -105,7 +117,7 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
           onPress={() => navigation.navigate('UserProfile', { profile: partner, conversationId })}>
           <Avatar name={partner.display_name} size={38} uri={partner.avatar_url} />
           <View style={{ flex: 1 }}>
-            <Text style={s.name} numberOfLines={1}>{partner.display_name}</Text>
+            <Text style={s.name} numberOfLines={1}>{localName}</Text>
             <Text style={s.handle} numberOfLines={1}>@{partner.username}</Text>
           </View>
         </Pressable>
@@ -175,10 +187,24 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
         )}
       </KeyboardAvoidingView>
 
+      <Modal visible={nameEditor} transparent animationType="fade" onRequestClose={() => setNameEditor(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', padding: 24 }}>
+          <View style={{ backgroundColor: colors.surfaceRaised, borderRadius: 18, padding: 20, gap: 14 }}>
+            <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700' }}>My contact name</Text>
+            <Text style={{ color: colors.textSecondary, fontSize: 13 }}>Only you will see this name.</Text>
+            <TextInput value={nameDraft} onChangeText={setNameDraft} placeholder={partner.display_name} placeholderTextColor={colors.textMuted} style={{ color: colors.text, borderWidth: 1, borderColor: colors.borderStrong, borderRadius: 10, padding: 12 }} />
+            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 18 }}>
+              <Text onPress={() => setNameEditor(false)} style={{ color: colors.textSecondary, padding: 8 }}>Cancel</Text>
+              <Text onPress={saveLocalName} style={{ color: colors.text, fontWeight: '700', padding: 8 }}>Save</Text>
+            </View>
+          </View>
+        </View>
+      </Modal>
       <ActionMenu
-        visible={menu} title={partner.display_name} onClose={() => setMenu(false)}
+        visible={menu} title={localName} onClose={() => setMenu(false)}
         items={[
           { label: 'View profile', icon: 'person-outline', onPress: () => navigation.navigate('UserProfile', { profile: partner, conversationId }) },
+          { label: 'Set my contact name', icon: 'create-outline', onPress: () => { setNameDraft(localName === partner.display_name ? '' : localName); setNameEditor(true); } },
           { label: 'Change chat wallpaper', icon: 'image-outline', onPress: chooseWallpaper },
           ...(wallpaper ? [{ label: 'Remove wallpaper', icon: 'close-circle-outline' as const, onPress: clearWallpaper }] : []),
           { label: iBlocked ? 'Unblock user' : 'Block user', icon: 'ban-outline', onPress: toggleBlock },

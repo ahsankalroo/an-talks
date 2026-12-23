@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { RootNavigator } from './src/navigation';
 import { SplashScreen } from './src/screens/SplashScreen';
 import { ONBOARDED_KEY } from './src/screens/OnboardingScreen';
+import { APP_FONT_KEY, applyAppFont } from './src/lib/font';
 
 const MIN_SPLASH_MS = 1200;
 
@@ -15,6 +16,7 @@ function Gate() {
   const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
 
   useEffect(() => {
+    AsyncStorage.getItem(APP_FONT_KEY).then((font) => applyAppFont(font || 'System')).catch(() => applyAppFont('System'));
     const t = setTimeout(() => setMinElapsed(true), MIN_SPLASH_MS);
     AsyncStorage.getItem(ONBOARDED_KEY).then((v) => setShowOnboarding(v !== '1')).catch(() => setShowOnboarding(true));
     return () => clearTimeout(t);
