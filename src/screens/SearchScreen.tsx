@@ -7,7 +7,7 @@ import { colors, radius, spacing, type } from '../theme';
 import type { Profile, RootStackParamList } from '../lib/types';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import { openConversation } from '../lib/actions';
+import { openConversation, sendMessageRequest } from '../lib/actions';
 import { sanitizeQuery } from '../lib/validation';
 
 export function SearchScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Search'>) {
@@ -40,10 +40,17 @@ export function SearchScreen({ navigation }: NativeStackScreenProps<RootStackPar
   const start = async (p: Profile) => {
     if (opening) return;
     setOpening(p.id);
-    const res = await openConversation(p.id);
+    const res = await sendMessageRequest(p.id);
     setOpening(null);
-    if (res.error || !res.id) { Alert.alert('Cannot start chat', res.error ?? 'Please try again.'); return; }
-    navigation.replace('Chat', { conversationId: res.id, partner: p });
+    if (res.error || !res.id) { Alert.alert('Cannot send request', res.error ?? 'Please try again.'); return; }
+    const { data: request } = await supabase.from('message_requests').select('status').eq('id', res.id).maybeSingle();
+    if (request?.status === 'accepted') {
+      const chat = await openConversation(p.id);
+      if (chat.id) navigation.replace('Chat', { conversationId: chat.id, partner: p });
+      else Alert.alert('Cannot open chat', chat.error ?? 'Please try again.');
+      return;
+    }
+    Alert.alert('Request sent', `Your message request was sent to @${p.username}. They can accept or delete it.`);
   };
 
   const q = sanitizeQuery(query);
@@ -74,7 +81,7 @@ export function SearchScreen({ navigation }: NativeStackScreenProps<RootStackPar
               : searching ? null : <EmptyState icon="person-outline" title="No users found" message={`Nobody matches “${q}”.`} />
         }
         renderItem={({ item }) => (
-          <Pressable accessibilityRole="button" accessibilityLabel={`Message ${item.display_name}, @${item.username}`}
+          <Pressable accessibilityRole="button" accessibilityLabel={`Send message request to ${item.display_name}, @${item.username}`}
             onPress={() => start(item)} style={({ pressed }) => [s.row, pressed && { backgroundColor: colors.surface }]}>
             <Avatar name={item.display_name} size={48} />
             <View style={{ flex: 1 }}>
