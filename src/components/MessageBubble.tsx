@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useRef } from 'react';
+import { PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing, type } from '../theme';
 import { formatClock } from '../lib/format';
@@ -18,16 +18,24 @@ function Receipt({ message }: { message: Message }) {
   </View>;
 }
 
-export function MessageBubble({ message, mine, onRetry, onLongPress }: {
-  message: Message; mine: boolean; onRetry: (m: Message) => void; onLongPress?: (m: Message) => void;
+export function MessageBubble({ message, mine, onRetry, onLongPress, onReply, replyMessage }: {
+  message: Message; mine: boolean; onRetry: (m: Message) => void; onLongPress?: (m: Message) => void; onReply?: (m: Message) => void; replyMessage?: Message | null;
 }) {
   const failed = Boolean(message.failed);
+  const replyRef = useRef(onReply);
+  replyRef.current = onReply;
+  const swipe = useRef(PanResponder.create({
+    onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dx) > 18 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.3,
+    onPanResponderRelease: (_event, gesture) => { if (gesture.dx > 55) replyRef.current?.(message); },
+  })).current;
   return <View style={[s.wrap, mine ? s.wrapMine : s.wrapTheirs]}>
     <Pressable onPress={failed ? () => onRetry(message) : undefined}
       onLongPress={onLongPress ? () => onLongPress(message) : undefined}
+      {...(onReply ? swipe.panHandlers : {})}
       accessibilityRole={failed ? 'button' : undefined}
       accessibilityLabel={failed ? 'Message failed. Tap to retry' : undefined}
       style={[s.bubble, mine ? s.mine : s.theirs, failed && { borderWidth: 1, borderColor: colors.textMuted }]}>
+      {replyMessage ? <View style={s.replyQuote}><Text numberOfLines={1} style={s.replyQuoteText}>{replyMessage.kind === 'voice' ? '🎙 Voice message' : replyMessage.body}</Text></View> : null}
       {message.kind === 'voice' ? <VoicePlayer message={message} mine={mine} />
         : <Text style={[s.text, { color: mine ? colors.onWhite : colors.text }]}>{message.body}</Text>}
       <View style={s.meta}>
@@ -49,6 +57,8 @@ const s = StyleSheet.create({
   mine: { backgroundColor: colors.white, borderBottomRightRadius: 6 },
   theirs: { backgroundColor: colors.surfaceRaised, borderBottomLeftRadius: 6 },
   text: { ...type.body, fontSize: 16 },
+  replyQuote: { borderLeftWidth: 3, borderLeftColor: colors.textMuted, backgroundColor: 'rgba(0,0,0,0.08)', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 5, marginBottom: 6 },
+  replyQuoteText: { color: colors.textSecondary, fontSize: 12 },
   meta: { flexDirection: 'row', alignSelf: 'flex-end', alignItems: 'center', gap: 4, marginTop: 2 },
   metaText: { ...type.tiny },
   receipt: { flexDirection: 'row', alignItems: 'center', gap: 2 },
