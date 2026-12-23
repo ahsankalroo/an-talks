@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Linking } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import type { Profile } from '../lib/types';
@@ -12,6 +13,7 @@ type AuthValue = {
   loading: boolean; // initial session + profile restore
   signUp: (email: string, password: string) => Promise<Result & { needsConfirmation?: boolean }>;
   signIn: (email: string, password: string) => Promise<Result>;
+  resendConfirmation: (email: string) => Promise<Result>;
   signOut: () => Promise<void>;
   createProfile: (p: { username: string; displayName: string; bio: string }) => Promise<Result>;
   updateProfile: (p: { displayName: string; bio: string }) => Promise<Result>;
@@ -37,12 +39,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profileReady, setProfileReady] = useState(false);
 
   useEffect(() => {
+    const handleAuthUrl = async (url: string | null) => {
+      if (!url || !url.startsWith('antalks://')) return;
+      try {
+        const parsed = new URL(url);
+        const params = new URLSearchParams(parsed.hash.replace(/^#/, '') || parsed.search.replace(/^\\?/, ''));
+        const code = params.get('code');
+        if (code) {
+          const { error } = await supabase.auth.exchangeCodeForSession(code);
+          if (error) console.warn('AN TALKS email confirmation callback failed:', error.message);
+          return;
+        }
+        const access_token = params.get('access_token');
+        const refresh_token = params.get('refresh_token');
+        if (access_token && refresh_token) {
+          const { error } = await supabase.auth.setSession({ access_token, refresh_token });
+          if (error) console.warn('AN TALKS email confirmation callback failed:', error.message);
+        }
+      } catch (error) {
+        console.warn('AN TALKS could not process the email confirmation link:', error);
+      }
+    };
+    const linkSub = Linking.addEventListener('url', ({ url }) => { void handleAuthUrl(url); });
+    Linking.getInitialURL().then(handleAuthUrl).catch(() => undefined);
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setSessionReady(true);
     }).catch(() => setSessionReady(true));
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-    return () => sub.subscription.unsubscribe();
+    return () => { sub.subscription.unsubscribe(); linkSub.remove(); };
   }, []);
 
   const userId = session?.user.id ?? null;
@@ -65,9 +90,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [userId, sessionReady]);
 
   const signUp: AuthValue['signUp'] = useCallback(async (email, password) => {
-    const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(), password,
+      options: { emailRedirectTo: 'antalks://auth/callback' },
+    });
     if (error) return { error: friendlyAuthError(error.message) };
     return { error: null, needsConfirmation: !data.session };
+  }, []);
+
+  const resendConfirmation: AuthValue['resendConfirmation'] = useCallback(async (email) => {
+    const { error } = await supabase.auth.resend({
+      type: 'signup', email: email.trim(),
+      options: { emailRedirectTo: 'antalks://auth/callback' },
+    });
+    return { error: error ? friendlyAuthError(error.message) : null };
   }, []);
 
   const signIn: AuthValue['signIn'] = useCallback(async (email, password) => {
@@ -115,8 +151,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<AuthValue>(() => ({
     session, profile,
     loading: !sessionReady || !profileReady,
-    signUp, signIn, signOut, createProfile, updateProfile, isUsernameTaken,
-  }), [session, profile, sessionReady, profileReady, signUp, signIn, signOut, createProfile, updateProfile, isUsernameTaken]);
+    signUp, signIn, resendConfirmation, signOut, createProfile, updateProfile, isUsernameTaken,
+  }), [session, profile, sessionReady, profileReady, signUp, signIn, resendConfirmation, signOut, createProfile, updateProfile, isUsernameTaken]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
