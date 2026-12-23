@@ -210,12 +210,13 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
           <View style={s.floatingWrap}><VoiceRecorderBar onCancel={() => setRecording(false)} onSend={onVoiceSend} onError={flash} /></View>
         ) : (
           <>
+          <View style={s.floatingWrap}>
           {emojiOpen ? (
             <View style={s.floatingEmoji}>
               {EMOJIS.map((emoji) => <Text key={emoji} onPress={() => { setText((v) => v + emoji); setEmojiOpen(false); }} style={{ fontSize: 25, padding: 3 }}>{emoji}</Text>)}
             </View>
           ) : null}
-          <View style={s.floatingWrap}><View style={s.composer}>
+          <View style={s.composer}>
             <Pressable accessibilityRole="button" accessibilityLabel="Open emoji picker" onPress={() => setEmojiOpen((v) => !v)} style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="happy-outline" size={25} color={colors.textSecondary} />
             </Pressable>
@@ -234,7 +235,8 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
                 <Ionicons name="mic" size={22} color={colors.onWhite} />
               </Pressable>
             )}
-          </View></View>
+          </View>
+          </View>
           </>
         )}
       </KeyboardAvoidingView>
