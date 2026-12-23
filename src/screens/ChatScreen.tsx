@@ -117,7 +117,7 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
       {notice ? <Banner text={notice} /> : null}
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <ImageBackground source={wallpaper ? { uri: wallpaper } : undefined} resizeMode="cover" style={{ flex: 1 }} imageStyle={{ opacity: 0.72 }}>
+        <ImageBackground source={wallpaper ? { uri: wallpaper } : require('../../assets/logo.png')} resizeMode="cover" style={{ flex: 1 }} imageStyle={{ opacity: wallpaper ? 0.72 : 0 }}>
         {chat.loading ? <Loading /> : (
           <FlatList
             inverted
