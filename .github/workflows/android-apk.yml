@@ -52,7 +52,7 @@ jobs:
           npm run lint
 
       - name: Prepare app icon image
-        run: cp assets/logo.jpg assets/antalks-icon.png
+        run: cp assets/logo.jpg assets/antalks-icon.jpg
 
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install --non-interactive
