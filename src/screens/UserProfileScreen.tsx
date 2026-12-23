@@ -49,7 +49,7 @@ export function UserProfileScreen({ route, navigation }: NativeStackScreenProps<
     <Screen>
       <Header title="Profile" />
       <ScrollView contentContainerStyle={s.scroll}>
-        <Avatar name={profile.display_name} size={110} />
+        <Avatar name={profile.display_name} size={110} uri={profile.avatar_url} />
         <Text style={s.name}>{profile.display_name}</Text>
         <Text style={s.handle}>@{profile.username}</Text>
         {profile.bio ? <Text style={s.bio}>{profile.bio}</Text> : null}
