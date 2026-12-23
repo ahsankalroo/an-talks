@@ -81,7 +81,7 @@ export function ChatsScreen({ navigation }: NativeStackScreenProps<RootStackPara
             <Pressable accessibilityRole="button" accessibilityLabel={`Chat with ${item.partner_display_name}${item.unread_count ? `, ${item.unread_count} unread` : ''}`}
               onPress={() => open(item)} onLongPress={() => setMenuFor(item)}
               style={({ pressed }) => [s.row, pressed && { backgroundColor: colors.surface }]}>
-              <Avatar name={item.partner_display_name} size={52} />
+              <Avatar name={item.partner_display_name} size={52} uri={item.partner_avatar_url} />
               <View style={{ flex: 1 }}>
                 <View style={s.line}>
                   <Text style={[s.name, item.unread_count > 0 && { fontWeight: '700' }]} numberOfLines={1}>{item.partner_display_name}</Text>
