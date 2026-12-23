@@ -74,7 +74,7 @@ export function useChat(conversationId: string, me: string) {
   const insertMessage = useCallback(async (m: Message): Promise<string | null> => {
     const { data, error: err } = await supabase.from('messages').insert({
       conversation_id: conversationId, sender_id: me, client_id: m.client_id, kind: m.kind,
-      body: m.body, voice_path: m.voice_path, voice_duration_ms: m.voice_duration_ms,
+      body: m.body, voice_path: m.voice_path, voice_duration_ms: m.voice_duration_ms, reply_to: m.reply_to ?? null,
     }).select('*').single();
     if (err) {
       if (err.code === '23505') { await fetchLatest(); return null; }
@@ -85,24 +85,24 @@ export function useChat(conversationId: string, me: string) {
     return null;
   }, [conversationId, me, apply, fetchLatest]);
 
-  const sendText = useCallback(async (raw: string, existing?: Message): Promise<string | null> => {
+  const sendText = useCallback(async (raw: string, existing?: Message, replyTo?: string): Promise<string | null> => {
     const invalid = validateMessageBody(raw); if (invalid) return invalid;
     const client_id = existing?.client_id ?? Crypto.randomUUID();
     if (inFlight.current.has(client_id)) return null;
     inFlight.current.add(client_id);
-    const local = existing ? { ...existing, pending: true, failed: false } : optimistic({ client_id, kind: 'text', body: raw.trim() });
+    const local = existing ? { ...existing, pending: true, failed: false } : optimistic({ client_id, kind: 'text', body: raw.trim(), reply_to: replyTo ?? null });
     apply([local]);
     try { const err = await insertMessage(local); if (err) apply([{ ...local, pending: false, failed: true }]); return err; }
     finally { inFlight.current.delete(client_id); }
   }, [apply, insertMessage, optimistic]);
 
-  const sendVoice = useCallback(async (draft: VoiceDraft, existing?: Message): Promise<string | null> => {
+  const sendVoice = useCallback(async (draft: VoiceDraft, existing?: Message, replyTo?: string): Promise<string | null> => {
     const client_id = existing?.client_id ?? Crypto.randomUUID();
     if (inFlight.current.has(client_id)) return null;
     inFlight.current.add(client_id);
     const path = existing?.voice_path ?? `${conversationId}/${client_id}.m4a`;
     voiceDrafts.current.set(client_id, draft);
-    const local = existing ? { ...existing, pending: true, failed: false } : optimistic({ client_id, kind: 'voice', voice_path: path, voice_duration_ms: Math.max(1, Math.round(draft.durationMs)) });
+    const local = existing ? { ...existing, pending: true, failed: false } : optimistic({ client_id, kind: 'voice', voice_path: path, voice_duration_ms: Math.max(1, Math.round(draft.durationMs)), reply_to: replyTo ?? null });
     apply([local]);
     const fail = (msg: string) => { apply([{ ...local, pending: false, failed: true }]); return msg; };
     try {
