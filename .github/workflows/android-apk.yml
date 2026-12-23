@@ -57,8 +57,8 @@ jobs:
           python3 - <<'PY'
           from PIL import Image, ImageStat
           im = Image.open('assets/logo.jpg').convert('RGB')
-          # Keep the complete supplied blue rounded-square artwork, but scale it
-          # down and center it so a generous, even blue margin remains on every side.
+          # Keep the complete supplied logo artwork smaller and optically centered
+          # so the electric-blue field remains clearly visible around all four sides.
           base = Image.new('RGB', (1024, 1024), (5, 143, 234))
           im.thumbnail((640, 640), Image.Resampling.LANCZOS)
           base.paste(im, ((1024-im.width)//2, (1024-im.height)//2))
