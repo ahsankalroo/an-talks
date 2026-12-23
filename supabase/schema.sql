@@ -292,3 +292,64 @@ create policy voice_read on storage.objects for select to authenticated
 -- ───────────────────────── Realtime ─────────────────────────
 alter publication supabase_realtime add table public.messages;
 alter publication supabase_realtime add table public.blocks;
+
+
+-- Message requests: strangers must be accepted before a conversation is opened.
+create table if not exists public.message_requests (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null references public.profiles(id) on delete cascade,
+  recipient_id uuid not null references public.profiles(id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending','accepted','deleted')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (sender_id <> recipient_id),
+  unique (sender_id, recipient_id)
+);
+alter table public.message_requests enable row level security;
+create policy message_requests_read on public.message_requests for select to authenticated
+using (sender_id = (select auth.uid()) or recipient_id = (select auth.uid()));
+
+create or replace function public.send_message_request(other uuid)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); req uuid; existing_status text;
+begin
+  if me is null then raise exception 'not authenticated'; end if;
+  if other is null or other = me then raise exception 'invalid user'; end if;
+  if not exists (select 1 from public.profiles where id = other) then raise exception 'user not found'; end if;
+  if public.is_blocked_between(me, other) then raise exception 'blocked'; end if;
+  select id, status into req, existing_status from public.message_requests where sender_id=me and recipient_id=other;
+  if req is not null then
+    if existing_status in ('pending','accepted') then return req; end if;
+    update public.message_requests set status='pending', created_at=now(), updated_at=now() where id=req;
+    return req;
+  end if;
+  insert into public.message_requests(sender_id,recipient_id) values(me,other)
+    on conflict(sender_id,recipient_id) do update set status='pending',created_at=now(),updated_at=now()
+    returning id into req;
+  return req;
+end $$;
+
+create or replace function public.respond_message_request(request_id uuid, accept boolean)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); req public.message_requests%rowtype; a uuid; b uuid; conv uuid;
+begin
+  if me is null then raise exception 'not authenticated'; end if;
+  select * into req from public.message_requests where id=request_id for update;
+  if not found or req.recipient_id<>me or req.status<>'pending' then raise exception 'request unavailable'; end if;
+  if not accept then
+    update public.message_requests set status='deleted',updated_at=now() where id=request_id;
+    return null;
+  end if;
+  if public.is_blocked_between(req.sender_id,req.recipient_id) then raise exception 'blocked'; end if;
+  a:=least(req.sender_id,req.recipient_id); b:=greatest(req.sender_id,req.recipient_id);
+  insert into public.conversations(user_a,user_b) values(a,b) on conflict(user_a,user_b) do nothing;
+  select id into conv from public.conversations where user_a=a and user_b=b;
+  insert into public.conversation_participants(conversation_id,user_id) values(conv,a),(conv,b) on conflict do nothing;
+  update public.message_requests set status='accepted',updated_at=now() where id=request_id;
+  return conv;
+end $$;
+
+revoke all on function public.send_message_request(uuid) from public,anon;
+grant execute on function public.send_message_request(uuid) to authenticated;
+revoke all on function public.respond_message_request(uuid,boolean) from public,anon;
+grant execute on function public.respond_message_request(uuid,boolean) to authenticated;
