@@ -60,6 +60,7 @@ export function ChatsScreen({ navigation }: NativeStackScreenProps<RootStackPara
       <View style={s.top}>
         <Text style={s.brand}>AN TALKS</Text>
         <View style={{ flexDirection: 'row', gap: 4 }}>
+          <IconButton name="mail-outline" label="Message requests" onPress={() => navigation.navigate('MessageRequests')} />
           <IconButton name="search" label="Search users" onPress={() => navigation.navigate('Search')} />
           <IconButton name="settings-outline" label="Settings" onPress={() => navigation.navigate('Settings')} />
         </View>
