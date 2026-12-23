@@ -83,7 +83,7 @@ export function SearchScreen({ navigation }: NativeStackScreenProps<RootStackPar
         renderItem={({ item }) => (
           <Pressable accessibilityRole="button" accessibilityLabel={`Send message request to ${item.display_name}, @${item.username}`}
             onPress={() => start(item)} style={({ pressed }) => [s.row, pressed && { backgroundColor: colors.surface }]}>
-            <Avatar name={item.display_name} size={48} />
+            <Avatar name={item.display_name} size={48} uri={item.avatar_url} />
             <View style={{ flex: 1 }}>
               <Text style={s.name} numberOfLines={1}>{item.display_name}</Text>
               <Text style={s.handle} numberOfLines={1}>@{item.username}</Text>
