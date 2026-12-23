@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, ImageBackground, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, ImageBackground, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
 import * as Clipboard from 'expo-clipboard';
@@ -36,6 +36,7 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
   const [editModal, setEditModal] = useState(false);
   const [editDraft, setEditDraft] = useState('');
   const [emojiOpen, setEmojiOpen] = useState(false);
+  const messageListRef = useRef<FlatList<Message>>(null);
   const [emojiSearch, setEmojiSearch] = useState('');
   const [emojiCategory, setEmojiCategory] = useState('Smileys');
   const [replyMessage, setReplyMessage] = useState<Message | null>(null);
@@ -68,6 +69,15 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
   };
 
   useEffect(() => { isBlockedByMe(me, partner.id).then(setIBlocked); }, [me, partner.id]);
+
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => {
+      setEmojiOpen(false);
+      // FlatList is inverted, so offset 0 keeps the newest bubble visible above the keyboard.
+      requestAnimationFrame(() => messageListRef.current?.scrollToOffset({ offset: 0, animated: false }));
+    });
+    return () => show.remove();
+  }, []);
 
   const flash = useCallback((msg: string) => {
     setNotice(msg);
@@ -187,6 +197,7 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
         <ImageBackground source={wallpaper ? { uri: wallpaper } : require('../../assets/logo.png')} resizeMode="cover" style={{ flex: 1 }} imageStyle={{ opacity: wallpaper ? 0.72 : 0 }}>
         {chat.loading ? <Loading /> : (
           <FlatList
+            ref={messageListRef}
             inverted
             data={data}
             keyExtractor={(m) => m.client_id + m.sender_id}
@@ -225,31 +236,20 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
         ) : (
           <>
           <View style={s.floatingWrap}>
-          {emojiOpen ? (
-            <View style={s.emojiPanel}>
-              <TextInput value={emojiSearch} onChangeText={setEmojiSearch} placeholder="Search emoji" placeholderTextColor={colors.textMuted} style={s.emojiSearch} />
-              {!emojiSearch ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.emojiCategories}>
-                {Object.keys(EMOJI_GROUPS).map((category) => <Pressable key={category} onPress={() => setEmojiCategory(category)} style={[s.emojiCategory, emojiCategory === category && s.emojiCategoryActive]}><Text style={s.emojiCategoryText}>{category}</Text></Pressable>)}
-              </ScrollView> : null}
-              <ScrollView style={{ maxHeight: 190 }} contentContainerStyle={s.emojiGrid}>
-                {emojiList.map((emoji, index) => <Text key={emoji + index} onPress={() => { setText((v) => v + emoji); setEmojiSearch(''); }} style={s.emoji}>{emoji}</Text>)}
-              </ScrollView>
-            </View>
-          ) : null}
           {replyMessage ? <View style={s.replyComposer}>
             <View style={{ flex: 1 }}><Text style={s.replyTitle}>Replying to {replyMessage.sender_id === me ? 'yourself' : localName}</Text>
               <Text numberOfLines={1} style={s.replyBody}>{replyMessage.kind === 'voice' ? '🎙 Voice message' : replyMessage.body}</Text></View>
             <Pressable onPress={() => setReplyMessage(null)}><Ionicons name="close-circle" size={22} color={colors.textSecondary} /></Pressable>
           </View> : null}
           <View style={s.composer}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Open emoji picker" onPress={() => setEmojiOpen((v) => !v)} style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Open emoji picker" onPress={() => { Keyboard.dismiss(); setEmojiOpen((v) => !v); }} style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="happy-outline" size={25} color={colors.textSecondary} />
             </Pressable>
             <View style={s.inputWrap}>
               <TextInput
                 value={text} onChangeText={setText} multiline maxLength={4000}
                 placeholder="Message" placeholderTextColor={colors.textMuted}
-                accessibilityLabel="Message input" style={s.input} />
+                accessibilityLabel="Message input" style={s.input} onFocus={() => setEmojiOpen(false)} />
             </View>
             {hasText ? (
               <Pressable accessibilityRole="button" accessibilityLabel="Send message" onPress={send} style={s.sendBtn}>
@@ -324,12 +324,12 @@ const s = StyleSheet.create({
   name: { color: colors.text, ...type.heading },
   handle: { color: colors.textMuted, ...type.tiny },
   day: { alignSelf: 'center', color: colors.textMuted, ...type.tiny, marginVertical: spacing.md, paddingHorizontal: 12, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.surface, overflow: 'hidden' },
-  floatingWrap: { position: 'absolute', left: 12, right: 12, bottom: 8, borderRadius: 30, backgroundColor: 'rgba(18,18,18,0.82)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', overflow: 'hidden' },
-  emojiPanel: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, backgroundColor: 'rgba(18,18,18,0.96)' },
-  emojiSearch: { color: colors.text, backgroundColor: '#242424', borderRadius: 18, paddingHorizontal: 14, height: 38, marginBottom: 8 },
+  floatingWrap: { position: 'absolute', left: 12, right: 12, bottom: 8, borderRadius: 30, backgroundColor: 'rgba(10,16,24,0.96)', borderWidth: 1, borderColor: 'rgba(5,143,234,0.42)', overflow: 'hidden' },
+  emojiPanel: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.md, backgroundColor: '#080F18', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(5,143,234,0.35)' },
+  emojiSearch: { color: colors.text, backgroundColor: '#12283A', borderRadius: 18, paddingHorizontal: 14, height: 38, marginBottom: 8 },
   emojiCategories: { gap: 6, paddingBottom: 8 },
-  emojiCategory: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: '#292929' },
-  emojiCategoryActive: { backgroundColor: '#555555' },
+  emojiCategory: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: '#10283B' },
+  emojiCategoryActive: { backgroundColor: '#058FEA' },
   emojiCategoryText: { color: '#FFFFFF', fontSize: 12 },
   emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 8 },
   emoji: { fontSize: 25, padding: 3 },
@@ -337,9 +337,9 @@ const s = StyleSheet.create({
   replyTitle: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   replyBody: { color: '#B5B5B5', fontSize: 12, marginTop: 2 },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  inputWrap: { flex: 1, backgroundColor: colors.surfaceRaised, borderRadius: 24, paddingHorizontal: 16, minHeight: 46, maxHeight: 140, justifyContent: 'center' },
+  inputWrap: { flex: 1, backgroundColor: '#101F2D', borderRadius: 24, paddingHorizontal: 16, minHeight: 46, maxHeight: 140, justifyContent: 'center' },
   input: { color: colors.text, fontSize: 16, paddingVertical: 10, maxHeight: 130 },
-  sendBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  sendBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#058FEA', alignItems: 'center', justifyContent: 'center' },
   blocked: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.lg, padding: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   blockedText: { color: colors.textMuted, ...type.body },
   unblock: { color: colors.text, fontWeight: '700', fontSize: 15 },
