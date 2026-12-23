@@ -2,19 +2,17 @@
   "expo": {
     "name": "AN TALKS",
     "slug": "an-talks-",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/antalks-icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "antalks",
     "splash": {
-      "image": "./assets/antalks-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#078FEA"
+      "backgroundColor": "#000000"
     },
     "android": {
       "package": "com.antalks.app",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "foregroundImage": "./assets/antalks-icon.png",
         "backgroundColor": "#058FEA"
