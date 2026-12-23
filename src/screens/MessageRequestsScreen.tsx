@@ -13,8 +13,13 @@ export function MessageRequestsScreen({ navigation }: NativeStackScreenProps<Roo
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { setItems([]); setLoading(false); return; }
     const { data, error } = await supabase.from('message_requests')
-      .select('id,sender_id,created_at').eq('status','pending').order('created_at',{ascending:false});
+      .select('id,sender_id,created_at')
+      .eq('recipient_id', user.id)
+      .eq('status','pending')
+      .order('created_at',{ascending:false});
     if (error || !data?.length) { setItems([]); setLoading(false); return; }
     const ids = data.map((r) => r.sender_id);
     const { data: profiles } = await supabase.from('profiles')
