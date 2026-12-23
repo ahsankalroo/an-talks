@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, ImageBackground, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, ImageBackground, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
 import * as Clipboard from 'expo-clipboard';
@@ -36,6 +36,9 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
   const [editModal, setEditModal] = useState(false);
   const [editDraft, setEditDraft] = useState('');
   const [emojiOpen, setEmojiOpen] = useState(false);
+  const [emojiSearch, setEmojiSearch] = useState('');
+  const [emojiCategory, setEmojiCategory] = useState('Smileys');
+  const [replyMessage, setReplyMessage] = useState<Message | null>(null);
 
   useEffect(() => {
     AsyncStorage.getItem(`antalks.wallpaper.${conversationId}`).then(setWallpaper).catch(() => setWallpaper(null));
@@ -75,14 +78,14 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
     const body = text;
     if (!body.trim()) return;
     setText('');
-    const err = await chat.sendText(body);
-    if (err) flash(err);
+    const err = await chat.sendText(body, undefined, replyMessage?.id);
+    if (err) flash(err); else setReplyMessage(null);
   };
 
   const onVoiceSend = async (draft: { uri: string; durationMs: number }) => {
     setRecording(false);
-    const err = await chat.sendVoice(draft);
-    if (err) flash(err);
+    const err = await chat.sendVoice(draft, undefined, replyMessage?.id);
+    if (err) flash(err); else setReplyMessage(null);
   };
 
   const onRetry = async (m: Message) => { const err = await chat.retry(m); if (err) flash(err); };
@@ -124,7 +127,17 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
     ]);
   };
 
-  const EMOJIS = ['😀','😃','😄','😁','😆','😅','😂','🤣','🥹','😊','😍','🥰','😘','😎','🤩','🤔','😭','😢','😡','👍','👎','👏','🙏','❤️','🩷','💔','🔥','✨','🎉','💯','🌹','🤝','🙌','🥳','😴','🤗'];
+  const EMOJI_GROUPS: Record<string, string[]> = {
+    Smileys: '😀 😃 😄 😁 😆 😅 😂 🤣 🥲 🥹 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🫣 🤭 🫢 🫡 🤫 🤥 😶 🫠 😐 😑 😬 🙄 😮‍💨 😴 🤤 😪 😵 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕'.split(' '),
+    People: '👋 🤚 🖐️ ✋ 🖖 🫱 🫲 🫳 🫴 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🙏 💪 🦾 🫶 🫂 👶 🧒 👦 👧 🧑 👨 👩 🧓 👴 👵'.split(' '),
+    Animals: '🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🪱 🦋 🐌 🐞 🐜 🪰 🪲 🕷️ 🦂 🐢 🐍 🦎 🦖 🦕 🐙 🦑 🦀 🐠 🐟 🐬 🐳 🦈 🐊'.split(' '),
+    Food: '🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🥦 🥬 🥒 🌶️ 🫑 🌽 🥕 🧄 🧅 🥔 🍠 🥐 🥯 🍞 🥖 🧀 🥚 🍳 🥞 🧇 🥓 🥩 🍗 🍖 🌭 🍔 🍟 🍕 🥪 🌮 🌯 🥗 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🍤 🍙 🍚 🍘 🍥 🥮 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🍫 🍬 🍭 ☕ 🧋 🥤'.split(' '),
+    Travel: '🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🛵 🏍️ 🚲 🛴 🚏 🚉 🚆 🚄 🚅 🚇 🚊 ✈️ 🛫 🛬 🚀 🛸 🚁 ⛵ 🚤 🚢 ⚓ 🏖️ 🏝️ 🏕️ 🏜️ 🏔️ 🗻 🏠 🏡 🏢 🏰 🗼 🗽 🌋 🌅 🌄 🌇 🌃 🌉'.split(' '),
+    Objects: '❤️ 🩷 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 💌 💋 💯 💢 💥 💫 💦 💨 🔥 ⭐ 🌟 ✨ ⚡ ☀️ 🌈 ☁️ ❄️ ☔ 🎉 🎊 🎁 🏆 🥇 ⚽ 🏀 🏈 ⚾ 🎾 🏐 🎮 🎯 🎵 🎶 🎤 📱 💻 ⌚ 📷 💡 🔒 🔑 📌 📎 ✂️ 📝 📚 📅 ⏰'.split(' ')
+  };
+  const emojiList = emojiSearch.trim()
+    ? Object.values(EMOJI_GROUPS).flat().filter((e) => e.includes(emojiSearch.trim()))
+    : (EMOJI_GROUPS[emojiCategory] ?? EMOJI_GROUPS.Smileys);
 
   const toggleBlock = () => {
     if (iBlocked) {
@@ -193,7 +206,8 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
               return (
                 <View>
                   {showDay ? <Text style={s.day}>{dayLabel(item.created_at)}</Text> : null}
-                  <MessageBubble message={item} mine={item.sender_id === me} onRetry={onRetry} onLongPress={onMessageLongPress} />
+                  <MessageBubble message={item} mine={item.sender_id === me} onRetry={onRetry} onLongPress={onMessageLongPress}
+                    onReply={setReplyMessage} replyMessage={item.reply_to ? data.find((m) => m.id === item.reply_to) ?? null : null} />
                 </View>
               );
             }}
@@ -212,10 +226,21 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
           <>
           <View style={s.floatingWrap}>
           {emojiOpen ? (
-            <View style={s.floatingEmoji}>
-              {EMOJIS.map((emoji) => <Text key={emoji} onPress={() => { setText((v) => v + emoji); setEmojiOpen(false); }} style={{ fontSize: 25, padding: 3 }}>{emoji}</Text>)}
+            <View style={s.emojiPanel}>
+              <TextInput value={emojiSearch} onChangeText={setEmojiSearch} placeholder="Search emoji" placeholderTextColor={colors.textMuted} style={s.emojiSearch} />
+              {!emojiSearch ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.emojiCategories}>
+                {Object.keys(EMOJI_GROUPS).map((category) => <Pressable key={category} onPress={() => setEmojiCategory(category)} style={[s.emojiCategory, emojiCategory === category && s.emojiCategoryActive]}><Text style={s.emojiCategoryText}>{category}</Text></Pressable>)}
+              </ScrollView> : null}
+              <ScrollView style={{ maxHeight: 190 }} contentContainerStyle={s.emojiGrid}>
+                {emojiList.map((emoji, index) => <Text key={emoji + index} onPress={() => { setText((v) => v + emoji); setEmojiSearch(''); }} style={s.emoji}>{emoji}</Text>)}
+              </ScrollView>
             </View>
           ) : null}
+          {replyMessage ? <View style={s.replyComposer}>
+            <View style={{ flex: 1 }}><Text style={s.replyTitle}>Replying to {replyMessage.sender_id === me ? 'yourself' : localName}</Text>
+              <Text numberOfLines={1} style={s.replyBody}>{replyMessage.kind === 'voice' ? '🎙 Voice message' : replyMessage.body}</Text></View>
+            <Pressable onPress={() => setReplyMessage(null)}><Ionicons name="close-circle" size={22} color={colors.textSecondary} /></Pressable>
+          </View> : null}
           <View style={s.composer}>
             <Pressable accessibilityRole="button" accessibilityLabel="Open emoji picker" onPress={() => setEmojiOpen((v) => !v)} style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="happy-outline" size={25} color={colors.textSecondary} />
@@ -300,7 +325,17 @@ const s = StyleSheet.create({
   handle: { color: colors.textMuted, ...type.tiny },
   day: { alignSelf: 'center', color: colors.textMuted, ...type.tiny, marginVertical: spacing.md, paddingHorizontal: 12, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.surface, overflow: 'hidden' },
   floatingWrap: { position: 'absolute', left: 12, right: 12, bottom: 8, borderRadius: 30, backgroundColor: 'rgba(18,18,18,0.82)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', overflow: 'hidden' },
-  floatingEmoji: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: 'rgba(18,18,18,0.88)', gap: 8 },
+  emojiPanel: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, backgroundColor: 'rgba(18,18,18,0.96)' },
+  emojiSearch: { color: colors.text, backgroundColor: '#242424', borderRadius: 18, paddingHorizontal: 14, height: 38, marginBottom: 8 },
+  emojiCategories: { gap: 6, paddingBottom: 8 },
+  emojiCategory: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: '#292929' },
+  emojiCategoryActive: { backgroundColor: '#555555' },
+  emojiCategoryText: { color: '#FFFFFF', fontSize: 12 },
+  emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 8 },
+  emoji: { fontSize: 25, padding: 3 },
+  replyComposer: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(255,255,255,0.18)' },
+  replyTitle: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  replyBody: { color: '#B5B5B5', fontSize: 12, marginTop: 2 },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   inputWrap: { flex: 1, backgroundColor: colors.surfaceRaised, borderRadius: 24, paddingHorizontal: 16, minHeight: 46, maxHeight: 140, justifyContent: 'center' },
   input: { color: colors.text, fontSize: 16, paddingVertical: 10, maxHeight: 130 },
