@@ -11,6 +11,7 @@ import { useAuth } from '../context/AuthContext';
 import { useConversations } from '../hooks/useConversations';
 import { blockUser, deleteConversation } from '../lib/actions';
 import { formatDuration, formatListTime } from '../lib/format';
+import { getLocalNames } from '../lib/localNames';
 
 export function ChatsScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Chats'>) {
   const { session } = useAuth();
@@ -18,8 +19,9 @@ export function ChatsScreen({ navigation }: NativeStackScreenProps<RootStackPara
   const { rows, loading, error, reload } = useConversations();
   const [refreshing, setRefreshing] = useState(false);
   const [menuFor, setMenuFor] = useState<ConversationRow | null>(null);
+  const [localNames, setLocalNames] = useState<Record<string, string>>({});
 
-  useFocusEffect(useCallback(() => { reload(); }, [reload]));
+  useFocusEffect(useCallback(() => { reload(); getLocalNames().then(setLocalNames); }, [reload]));
 
   const refresh = async () => { setRefreshing(true); await reload(); setRefreshing(false); };
 
@@ -84,7 +86,7 @@ export function ChatsScreen({ navigation }: NativeStackScreenProps<RootStackPara
               <Avatar name={item.partner_display_name} size={52} uri={item.partner_avatar_url} />
               <View style={{ flex: 1 }}>
                 <View style={s.line}>
-                  <Text style={[s.name, item.unread_count > 0 && { fontWeight: '700' }]} numberOfLines={1}>{item.partner_display_name}</Text>
+                  <Text style={[s.name, item.unread_count > 0 && { fontWeight: '700' }]} numberOfLines={1}>{localNames[item.partner_id] || item.partner_display_name}</Text>
                   <Text style={[s.time, item.unread_count > 0 && { color: colors.text }]}>{formatListTime(item.last_created_at)}</Text>
                 </View>
                 <View style={s.line}>

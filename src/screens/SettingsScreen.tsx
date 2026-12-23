@@ -8,16 +8,19 @@ import { colors, spacing, type } from '../theme';
 import type { RootStackParamList } from '../lib/types';
 import { useAuth } from '../context/AuthContext';
 import { registerForPush, unregisterPush } from '../lib/push';
+import { APP_FONT_KEY, APP_FONTS, applyAppFont } from '../lib/font';
 
 const PUSH_KEY = 'antalks.push.enabled';
 
 export function SettingsScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Settings'>) {
   const { profile, session, signOut } = useAuth();
   const [push, setPush] = useState(false);
+  const [font, setFont] = useState('System');
   const token = useRef<string | null>(null);
   const me = session!.user.id;
 
   useEffect(() => {
+    AsyncStorage.getItem(APP_FONT_KEY).then((v) => { const next = v || 'System'; setFont(next); applyAppFont(next); }).catch(() => undefined);
     AsyncStorage.getItem(PUSH_KEY).then(async (v) => {
       if (v === '1') { token.current = await registerForPush(me); setPush(Boolean(token.current)); }
     });
@@ -38,6 +41,11 @@ export function SettingsScreen({ navigation }: NativeStackScreenProps<RootStackP
       await AsyncStorage.setItem(PUSH_KEY, '0');
     }
   };
+
+  const chooseFont = () => Alert.alert('App font', 'Choose a font style for the whole app.', [
+    ...APP_FONTS.map((item) => ({ text: `${item.label}${font === item.value ? ' ✓' : ''}`, onPress: async () => { setFont(item.value); applyAppFont(item.value); await AsyncStorage.setItem(APP_FONT_KEY, item.value); } })),
+    { text: 'Cancel', style: 'cancel' },
+  ]);
 
   const confirmLogout = () => Alert.alert('Log out?', 'You will need to log in again to read your messages.', [
     { text: 'Cancel', style: 'cancel' },
@@ -64,6 +72,8 @@ export function SettingsScreen({ navigation }: NativeStackScreenProps<RootStackP
         <Text style={s.section}>Notifications</Text>
         <Row icon="notifications-outline" label="Push notifications"
           right={<Switch value={push} onValueChange={togglePush} trackColor={{ false: colors.borderStrong, true: colors.textSecondary }} thumbColor={colors.white} />} />
+        <Text style={s.section}>Appearance</Text>
+        <Row icon="text-outline" label="App font" value={APP_FONTS.find((item) => item.value === font)?.label ?? 'System'} onPress={chooseFont} />
         <Text style={s.section}>About</Text>
         <Row icon="information-circle-outline" label="Version" value={Constants.expoConfig?.version ?? '1.0.0'} />
         <Row icon="log-out-outline" label="Log out" onPress={confirmLogout} />

@@ -150,11 +150,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const response = await fetch(uri);
       if (!response.ok) return { error: 'Could not read the selected picture. Please choose it again.' };
       const file = await response.arrayBuffer();
-      const path = `${userId}/${Date.now()}.jpg`;
+      const mime = (response.headers.get('content-type') || 'image/jpeg').split(';')[0].toLowerCase();
+      const safeMime = ['image/jpeg', 'image/png', 'image/webp'].includes(mime) ? mime : 'image/jpeg';
+      const extension = safeMime === 'image/png' ? 'png' : safeMime === 'image/webp' ? 'webp' : 'jpg';
+      const path = `${userId}/${Date.now()}.${extension}`;
       const { error } = await supabase.storage.from('avatars').upload(path, file, {
-        contentType: 'image/jpeg', cacheControl: '3600',
+        contentType: safeMime, cacheControl: '3600', upsert: true,
       });
-      if (error) return { error: 'Could not upload your profile picture. Please try again.' };
+      if (error) return { error: `Avatar upload failed: ${error.message}` };
       const { data } = supabase.storage.from('avatars').getPublicUrl(path);
       return { error: null, url: data.publicUrl };
     } catch {
