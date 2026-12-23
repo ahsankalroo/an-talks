@@ -1,19 +1,21 @@
-// AN TALKS design system: black, white and subtle grey only.
+// AN TALKS design system: midnight black with a clear electric-blue identity.
 export const colors = {
-  black: '#000000',
-  bg: '#000000',
-  surface: '#0E0E0E',
-  surfaceRaised: '#171717',
-  border: '#262626',
-  borderStrong: '#3A3A3A',
-  textMuted: '#8A8A8A',
-  textSecondary: '#B5B5B5',
-  text: '#FFFFFF',
-  white: '#FFFFFF',
-  // Inverse (white) elements
-  onWhite: '#000000',
-  // Feedback uses greys/white only, state is conveyed by icon + text, not colour.
-  overlay: 'rgba(0,0,0,0.7)',
+  black: '#03070C',
+  bg: '#050A10',
+  surface: '#0B131D',
+  surfaceRaised: '#101D2A',
+  border: '#1C3042',
+  borderStrong: '#29465E',
+  textMuted: '#8297A8',
+  textSecondary: '#B5C6D4',
+  text: '#F7FBFF',
+  white: '#F7FBFF',
+  blue: '#058FEA',
+  blueBright: '#168FF0',
+  blueDeep: '#0569B5',
+  onWhite: '#FFFFFF',
+  onBlue: '#FFFFFF',
+  overlay: 'rgba(0,0,0,0.76)',
 } as const;
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
