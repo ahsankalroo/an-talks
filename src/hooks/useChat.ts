@@ -71,6 +71,9 @@ export function useChat(conversationId: string, me: string) {
       .on('postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
         (payload) => apply([payload.new as Message]))
+      .on('postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
+        (payload) => { const deletedId = (payload.old as { id?: string }).id; if (deletedId) setMessages((prev) => prev.filter((m) => m.id !== deletedId)); })
       .subscribe((status) => { if (status === 'SUBSCRIBED') fetchLatest(); });
     return () => { supabase.removeChannel(channel); };
   }, [conversationId, me, apply, fetchLatest, markRead]);
