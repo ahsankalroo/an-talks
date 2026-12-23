@@ -23,10 +23,12 @@ export function MessageBubble({ message, mine, onRetry, onLongPress, onReply, re
 }) {
   const failed = Boolean(message.failed);
   const replyRef = useRef(onReply);
+  const messageRef = useRef(message);
   replyRef.current = onReply;
+  messageRef.current = message;
   const swipe = useRef(PanResponder.create({
     onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dx) > 18 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.3,
-    onPanResponderRelease: (_event, gesture) => { if (gesture.dx > 55) replyRef.current?.(message); },
+    onPanResponderRelease: (_event, gesture) => { if (gesture.dx > 55) replyRef.current?.(messageRef.current); },
   })).current;
   return <View style={[s.wrap, mine ? s.wrapMine : s.wrapTheirs]}>
     <Pressable onPress={failed ? () => onRetry(message) : undefined}
