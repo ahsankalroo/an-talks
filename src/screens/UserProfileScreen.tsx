@@ -6,7 +6,7 @@ import { colors, spacing, type } from '../theme';
 import type { Profile, RootStackParamList } from '../lib/types';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import { blockUser, isBlockedByMe, openConversation, unblockUser } from '../lib/actions';
+import { blockUser, isBlockedByMe, openConversation, sendMessageRequest, unblockUser } from '../lib/actions';
 
 export function UserProfileScreen({ route, navigation }: NativeStackScreenProps<RootStackParamList, 'UserProfile'>) {
   const { session } = useAuth();
@@ -25,10 +25,17 @@ export function UserProfileScreen({ route, navigation }: NativeStackScreenProps<
   const message = async () => {
     if (route.params.conversationId) { navigation.goBack(); return; }
     setBusy(true);
-    const res = await openConversation(profile.id);
+    const request = await sendMessageRequest(profile.id);
     setBusy(false);
-    if (res.error || !res.id) { Alert.alert('Cannot start chat', res.error ?? 'Please try again.'); return; }
-    navigation.replace('Chat', { conversationId: res.id, partner: profile });
+    if (request.error || !request.id) { Alert.alert('Cannot send request', request.error ?? 'Please try again.'); return; }
+    const { data } = await supabase.from('message_requests').select('status').eq('id', request.id).maybeSingle();
+    if (data?.status === 'accepted') {
+      const chat = await openConversation(profile.id);
+      if (chat.id) navigation.replace('Chat', { conversationId: chat.id, partner: profile });
+      else Alert.alert('Cannot open chat', chat.error ?? 'Please try again.');
+      return;
+    }
+    Alert.alert('Request sent', `Your message request was sent to @${profile.username}. They can accept or delete it.`);
   };
 
   const toggleBlock = async () => {
