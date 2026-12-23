@@ -110,14 +110,15 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
 
   const confirmDeleteMessage = (everyone: boolean) => {
     if (!selectedMessage) return;
+    const messageId = selectedMessage.id;
     Alert.alert(everyone ? 'Delete for everyone?' : 'Delete for me?', everyone
       ? 'This message will be removed for both people.'
       : 'This message will only be hidden from your account.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: async () => {
         const error = everyone
-          ? await chat.deleteForEveryone(selectedMessage.id)
-          : await chat.deleteForMe(selectedMessage.id);
+          ? await chat.deleteForEveryone(messageId)
+          : await chat.deleteForMe(messageId);
         if (error) flash(error);
       } },
     ]);
