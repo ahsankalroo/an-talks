@@ -118,8 +118,8 @@ export function ChatsScreen({ navigation }: NativeStackScreenProps<RootStackPara
 
 const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, height: 60 },
-  brand: { color: colors.text, ...type.title, letterSpacing: 2 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: 12 },
+  brand: { color: colors.text, ...type.display, letterSpacing: 0.4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: 17, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(255,255,255,0.10)' },
   line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   name: { flex: 1, color: colors.text, ...type.heading },
   time: { color: colors.textMuted, ...type.tiny },
@@ -127,5 +127,5 @@ const s = StyleSheet.create({
   previewRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
   badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   badgeText: { color: colors.onWhite, fontSize: 12, fontWeight: '700' },
-  fab: { position: 'absolute', right: spacing.xl, bottom: spacing.xl, width: 58, height: 58, borderRadius: 29, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', elevation: 6 },
+  fab: { position: 'absolute', right: spacing.xl, bottom: 30, width: 62, height: 62, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', elevation: 8, shadowColor: '#19E64B', shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 4 } },
 });
