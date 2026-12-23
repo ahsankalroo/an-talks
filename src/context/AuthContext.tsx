@@ -14,8 +14,9 @@ type AuthValue = {
   signUp: (email: string, password: string) => Promise<Result>;
   signIn: (email: string, password: string) => Promise<Result>;
   signOut: () => Promise<void>;
-  createProfile: (p: { username: string; displayName: string; bio: string }) => Promise<Result>;
-  updateProfile: (p: { displayName: string; bio: string }) => Promise<Result>;
+  createProfile: (p: { username: string; displayName: string; bio: string; avatarUrl?: string | null }) => Promise<Result>;
+  updateProfile: (p: { displayName: string; bio: string; avatarUrl?: string | null }) => Promise<Result>;
+  uploadAvatar: (uri: string) => Promise<Result & { url?: string }>;
   isUsernameTaken: (username: string) => Promise<boolean>;
 };
 
@@ -114,13 +115,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return Boolean(data);
   }, []);
 
-  const createProfile: AuthValue['createProfile'] = useCallback(async ({ username, displayName, bio }) => {
+  const createProfile: AuthValue['createProfile'] = useCallback(async ({ username, displayName, bio, avatarUrl }) => {
     if (!userId) return { error: 'You are signed out.' };
     const { data, error } = await supabase.from('profiles').insert({
       id: userId,
       username: normalizeUsername(username),
       display_name: displayName.trim(),
       bio: bio.trim(),
+      avatar_url: avatarUrl ?? null,
     }).select('*').single();
     if (error) {
       if (error.code === '23505') return { error: 'That username is already taken.' };
@@ -130,21 +132,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { error: null };
   }, [userId]);
 
-  const updateProfile: AuthValue['updateProfile'] = useCallback(async ({ displayName, bio }) => {
+  const updateProfile: AuthValue['updateProfile'] = useCallback(async ({ displayName, bio, avatarUrl }) => {
     if (!userId) return { error: 'You are signed out.' };
     const { data, error } = await supabase.from('profiles')
-      .update({ display_name: displayName.trim(), bio: bio.trim() })
+      .update({ display_name: displayName.trim(), bio: bio.trim(), ...(avatarUrl !== undefined ? { avatar_url: avatarUrl } : {}) })
       .eq('id', userId).select('*').single();
     if (error) return { error: 'Could not update your profile. Please try again.' };
     setProfile(data as Profile);
     return { error: null };
   }, [userId]);
 
+  const uploadAvatar: AuthValue['uploadAvatar'] = useCallback(async (uri) => {
+    if (!userId) return { error: 'You are signed out.' };
+    try {
+      const response = await fetch(uri);
+      const file = await response.blob();
+      const path = `${userId}/${Date.now()}.jpg`;
+      const { error } = await supabase.storage.from('avatars').upload(path, file, {
+        contentType: 'image/jpeg', cacheControl: '3600',
+      });
+      if (error) return { error: 'Could not upload your profile picture. Please try again.' };
+      const { data } = supabase.storage.from('avatars').getPublicUrl(path);
+      return { error: null, url: data.publicUrl };
+    } catch {
+      return { error: 'Could not upload your profile picture. Check your connection and try again.' };
+    }
+  }, [userId]);
+
   const value = useMemo<AuthValue>(() => ({
     session, profile,
     loading: !sessionReady || !profileReady,
-    signUp, signIn, signOut, createProfile, updateProfile, isUsernameTaken,
-  }), [session, profile, sessionReady, profileReady, signUp, signIn, signOut, createProfile, updateProfile, isUsernameTaken]);
+    signUp, signIn, signOut, createProfile, updateProfile, uploadAvatar, isUsernameTaken,
+  }), [session, profile, sessionReady, profileReady, signUp, signIn, signOut, createProfile, updateProfile, uploadAvatar, isUsernameTaken]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
