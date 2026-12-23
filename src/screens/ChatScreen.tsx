@@ -36,7 +36,7 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
   const [editModal, setEditModal] = useState(false);
   const [editDraft, setEditDraft] = useState('');
   const [emojiOpen, setEmojiOpen] = useState(false);
-  const messageListRef = useRef<FlatList<Message>>(null);
+  const messageListRef = useRef<FlatList<Message> | null>(null);
   const [emojiSearch, setEmojiSearch] = useState('');
   const [emojiCategory, setEmojiCategory] = useState('Smileys');
   const [replyMessage, setReplyMessage] = useState<Message | null>(null);
