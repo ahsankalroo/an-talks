@@ -38,7 +38,7 @@ function ProfileForm({ mode, onDone }: { mode: 'setup' | 'edit'; onDone?: () => 
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: true, aspect: [1, 1], quality: 0.8 });
     if (result.canceled || !result.assets[0]?.uri) return;
     setBusy(true);
-    const uploaded = await uploadAvatar(result.assets[0].uri);
+    const uploaded = await uploadAvatar(result.assets[0].uri, result.assets[0].mimeType);
     setBusy(false);
     if (uploaded.error || !uploaded.url) { Alert.alert('Upload failed', uploaded.error ?? 'Please try again.'); return; }
     setAvatarUrl(uploaded.url);
