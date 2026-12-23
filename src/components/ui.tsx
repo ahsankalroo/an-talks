@@ -147,8 +147,10 @@ export function Row({ icon, label, value, onPress, right }: {
     <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={!onPress} onPress={onPress}
       style={({ pressed }) => [s.row, pressed && { backgroundColor: colors.surface }]}>
       <Ionicons name={icon} size={20} color={colors.white} />
-      <Text style={s.rowLabel}>{label}</Text>
-      {value ? <Text style={s.rowValue}>{value}</Text> : null}
+      <View style={s.rowTextWrap}>
+        <Text style={s.rowLabel}>{label}</Text>
+        {value ? <Text style={s.rowValue}>{value}</Text> : null}
+      </View>
       {right ?? (onPress ? <Ionicons name="chevron-forward" size={18} color={colors.textMuted} /> : null)}
     </Pressable>
   );
@@ -175,6 +177,7 @@ const s = StyleSheet.create({
   bannerText: { flex: 1, color: colors.textSecondary, ...type.small },
   bannerAction: { color: colors.text, fontWeight: '600', fontSize: 13 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  rowLabel: { flex: 1, color: colors.text, ...type.body },
+  rowTextWrap: { flex: 1, gap: 3 },
+  rowLabel: { color: colors.text, ...type.body },
   rowValue: { color: colors.textMuted, ...type.small },
 });
