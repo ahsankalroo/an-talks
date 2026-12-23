@@ -4,7 +4,7 @@ export type Profile = {
 export type Message = {
   id: string; conversation_id: string; sender_id: string; client_id: string; kind: 'text' | 'voice';
   body: string | null; voice_path: string | null; voice_duration_ms: number | null; created_at: string;
-  delivered_at: string | null; read_at: string | null; edited_at?: string | null; pending?: boolean; failed?: boolean;
+  delivered_at: string | null; read_at: string | null; edited_at?: string | null; reply_to?: string | null; pending?: boolean; failed?: boolean;
 };
 export type ConversationRow = {
   conversation_id: string; partner_id: string; partner_username: string; partner_display_name: string;
