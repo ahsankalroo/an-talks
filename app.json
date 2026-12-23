@@ -43,6 +43,12 @@
         {
           "color": "#000000"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "AN TALKS lets you choose a profile picture to show other users."
+        }
       ]
     ],
     "extra": {
