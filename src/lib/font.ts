@@ -5,6 +5,7 @@ export const APP_FONTS = [
   { label: 'System', value: 'System' },
   { label: 'Serif', value: 'serif' },
   { label: 'Monospace', value: 'monospace' },
+  { label: 'Noto Nastaliq Urdu', value: 'NotoNastaliqUrdu_400Regular' },
 ] as const;
 
 export function applyAppFont(fontFamily: string) {

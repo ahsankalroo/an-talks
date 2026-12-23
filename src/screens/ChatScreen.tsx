@@ -209,6 +209,7 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
         ) : recording ? (
           <VoiceRecorderBar onCancel={() => setRecording(false)} onSend={onVoiceSend} onError={flash} />
         ) : (
+          <>
           {emojiOpen ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: colors.surface, gap: 8 }}>
               {EMOJIS.map((emoji) => <Text key={emoji} onPress={() => { setText((v) => v + emoji); setEmojiOpen(false); }} style={{ fontSize: 25, padding: 3 }}>{emoji}</Text>)}
@@ -234,6 +235,7 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
               </Pressable>
             )}
           </View>
+          </>
         )}
       </KeyboardAvoidingView>
 
@@ -256,7 +258,7 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
         onClose={() => setMessageMenu(false)}
         items={[
           ...(selectedMessage?.body ? [{ label: 'Copy message', icon: 'copy-outline' as const, onPress: copySelectedMessage }] : []),
-          ...(selectedMessage?.sender_id === me && selectedMessage.kind === 'text' ? [{ label: 'Edit message', icon: 'create-outline' as const, onPress: () => { setEditDraft(selectedMessage.body ?? ''); setEditModal(true); } }] : []),
+          ...(selectedMessage && selectedMessage.sender_id === me && selectedMessage.kind === 'text' ? [{ label: 'Edit message', icon: 'create-outline' as const, onPress: () => { setEditDraft(selectedMessage.body ?? ''); setEditModal(true); } }] : []),
           { label: 'Delete for me', icon: 'trash-outline', onPress: () => confirmDeleteMessage(false) },
           ...(selectedMessage?.sender_id === me ? [{ label: 'Delete for everyone', icon: 'trash-bin-outline' as const, onPress: () => confirmDeleteMessage(true) }] : []),
         ]}
