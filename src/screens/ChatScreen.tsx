@@ -201,7 +201,7 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
             inverted
             data={data}
             keyExtractor={(m) => m.client_id + m.sender_id}
-            contentContainerStyle={data.length === 0 ? { flexGrow: 1, paddingBottom: 92 } : { paddingVertical: spacing.sm, paddingBottom: 104 }}
+            contentContainerStyle={data.length === 0 ? { flexGrow: 1, paddingBottom: 92 } : { paddingVertical: spacing.sm, paddingBottom: 16 }}
             onEndReached={chat.loadMore}
             onEndReachedThreshold={0.4}
             keyboardShouldPersistTaps="handled"
@@ -335,12 +335,12 @@ const s = StyleSheet.create({
   name: { color: colors.text, ...type.heading },
   handle: { color: colors.textMuted, ...type.tiny },
   day: { alignSelf: 'center', color: colors.textMuted, ...type.tiny, marginVertical: spacing.md, paddingHorizontal: 12, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.surface, overflow: 'hidden' },
-  floatingWrap: { position: 'absolute', left: 12, right: 12, bottom: 8, borderRadius: 30, backgroundColor: 'rgba(10,16,24,0.96)', borderWidth: 1, borderColor: 'rgba(5,143,234,0.42)', overflow: 'hidden' },
-  emojiPanel: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.md, backgroundColor: '#080F18', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(5,143,234,0.35)' },
-  emojiSearch: { color: colors.text, backgroundColor: '#12283A', borderRadius: 18, paddingHorizontal: 14, height: 38, marginBottom: 8 },
+  floatingWrap: { marginHorizontal: 12, marginBottom: 8, borderRadius: 30, backgroundColor: 'rgba(5,12,7,0.98)', borderWidth: 1, borderColor: 'rgba(18,227,68,0.42)', overflow: 'hidden' },
+  emojiPanel: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.md, backgroundColor: '#071008', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(18,227,68,0.35)' },
+  emojiSearch: { color: colors.text, backgroundColor: '#102016', borderRadius: 18, paddingHorizontal: 14, height: 38, marginBottom: 8 },
   emojiCategories: { gap: 6, paddingBottom: 8 },
-  emojiCategory: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: '#10283B' },
-  emojiCategoryActive: { backgroundColor: '#058FEA' },
+  emojiCategory: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: '#102016' },
+  emojiCategoryActive: { backgroundColor: '#12E344' },
   emojiCategoryText: { color: '#FFFFFF', fontSize: 12 },
   emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 8 },
   emoji: { fontSize: 25, padding: 3 },
@@ -350,7 +350,7 @@ const s = StyleSheet.create({
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   inputWrap: { flex: 1, backgroundColor: '#101F2D', borderRadius: 24, paddingHorizontal: 16, minHeight: 46, maxHeight: 140, justifyContent: 'center' },
   input: { color: colors.text, fontSize: 16, paddingVertical: 10, maxHeight: 130 },
-  sendBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#058FEA', alignItems: 'center', justifyContent: 'center' },
+  sendBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#12E344', alignItems: 'center', justifyContent: 'center' },
   blocked: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.lg, padding: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   blockedText: { color: colors.textMuted, ...type.body },
   unblock: { color: colors.text, fontWeight: '700', fontSize: 15 },
