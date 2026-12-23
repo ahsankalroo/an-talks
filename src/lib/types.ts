@@ -39,6 +39,8 @@ export type ConversationRow = {
   i_blocked_partner: boolean;
 };
 
+export type IncomingMessageRequest = { id: string; sender_id: string; created_at: string; profile: Profile };
+
 export type ReportReason = 'spam' | 'harassment' | 'inappropriate' | 'impersonation' | 'other';
 
 export type RootStackParamList = {
@@ -49,6 +51,7 @@ export type RootStackParamList = {
   ProfileSetup: undefined;
   Chats: undefined;
   Search: undefined;
+  MessageRequests: undefined;
   Chat: { conversationId: string; partner: Profile };
   UserProfile: { profile: Profile; conversationId?: string };
   Settings: undefined;
