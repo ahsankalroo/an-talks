@@ -177,7 +177,7 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
             inverted
             data={data}
             keyExtractor={(m) => m.client_id + m.sender_id}
-            contentContainerStyle={data.length === 0 ? { flexGrow: 1 } : { paddingVertical: spacing.sm }}
+            contentContainerStyle={data.length === 0 ? { flexGrow: 1, paddingBottom: 92 } : { paddingVertical: spacing.sm, paddingBottom: 104 }}
             onEndReached={chat.loadMore}
             onEndReachedThreshold={0.4}
             keyboardShouldPersistTaps="handled"
@@ -207,15 +207,15 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
             <Pressable accessibilityRole="button" onPress={toggleBlock}><Text style={s.unblock}>Unblock</Text></Pressable>
           </View>
         ) : recording ? (
-          <VoiceRecorderBar onCancel={() => setRecording(false)} onSend={onVoiceSend} onError={flash} />
+          <View style={s.floatingWrap}><VoiceRecorderBar onCancel={() => setRecording(false)} onSend={onVoiceSend} onError={flash} /></View>
         ) : (
           <>
           {emojiOpen ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: colors.surface, gap: 8 }}>
+            <View style={s.floatingEmoji}>
               {EMOJIS.map((emoji) => <Text key={emoji} onPress={() => { setText((v) => v + emoji); setEmojiOpen(false); }} style={{ fontSize: 25, padding: 3 }}>{emoji}</Text>)}
             </View>
           ) : null}
-          <View style={s.composer}>
+          <View style={s.floatingWrap}><View style={s.composer}>
             <Pressable accessibilityRole="button" accessibilityLabel="Open emoji picker" onPress={() => setEmojiOpen((v) => !v)} style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="happy-outline" size={25} color={colors.textSecondary} />
             </Pressable>
@@ -234,7 +234,7 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
                 <Ionicons name="mic" size={22} color={colors.onWhite} />
               </Pressable>
             )}
-          </View>
+          </View></View>
           </>
         )}
       </KeyboardAvoidingView>
@@ -297,6 +297,8 @@ const s = StyleSheet.create({
   name: { color: colors.text, ...type.heading },
   handle: { color: colors.textMuted, ...type.tiny },
   day: { alignSelf: 'center', color: colors.textMuted, ...type.tiny, marginVertical: spacing.md, paddingHorizontal: 12, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.surface, overflow: 'hidden' },
+  floatingWrap: { position: 'absolute', left: 12, right: 12, bottom: 8, borderRadius: 30, backgroundColor: 'rgba(18,18,18,0.82)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', overflow: 'hidden' },
+  floatingEmoji: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: 'rgba(18,18,18,0.88)', gap: 8 },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   inputWrap: { flex: 1, backgroundColor: colors.surfaceRaised, borderRadius: 24, paddingHorizontal: 16, minHeight: 46, maxHeight: 140, justifyContent: 'center' },
   input: { color: colors.text, fontSize: 16, paddingVertical: 10, maxHeight: 130 },
