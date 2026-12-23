@@ -15,7 +15,7 @@
       "versionCode": 5,
       "adaptiveIcon": {
         "foregroundImage": "./assets/antalks-icon.png",
-        "backgroundColor": "#058FEA"
+        "backgroundColor": "#12E344"
       },
       "permissions": [
         "RECORD_AUDIO",
