@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, ImageBackground, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ActionMenu } from '../components/ActionMenu';
@@ -23,6 +25,26 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
   const [menu, setMenu] = useState(false);
   const [iBlocked, setIBlocked] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [wallpaper, setWallpaper] = useState<string | null>(null);
+
+  useEffect(() => {
+    AsyncStorage.getItem(`antalks.wallpaper.${conversationId}`).then(setWallpaper).catch(() => setWallpaper(null));
+  }, [conversationId]);
+
+  const chooseWallpaper = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) { Alert.alert('Permission needed', 'Allow photo access to choose a chat wallpaper.'); return; }
+    const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: true, quality: 0.85 });
+    const uri = picked.canceled ? null : picked.assets[0]?.uri;
+    if (!uri) return;
+    await AsyncStorage.setItem(`antalks.wallpaper.${conversationId}`, uri);
+    setWallpaper(uri);
+  };
+
+  const clearWallpaper = async () => {
+    await AsyncStorage.removeItem(`antalks.wallpaper.${conversationId}`);
+    setWallpaper(null);
+  };
 
   useEffect(() => { isBlockedByMe(me, partner.id).then(setIBlocked); }, [me, partner.id]);
 
@@ -94,7 +116,8 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
       {chat.error ? <Banner text={chat.error} action="Retry" onAction={chat.reload} /> : null}
       {notice ? <Banner text={notice} /> : null}
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <ImageBackground source={wallpaper ? { uri: wallpaper } : require('../../assets/logo.png')} resizeMode="cover" style={{ flex: 1 }} imageStyle={{ opacity: wallpaper ? 0.72 : 0 }}>
         {chat.loading ? <Loading /> : (
           <FlatList
             inverted
@@ -122,6 +145,7 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
             }}
           />
         )}
+        </ImageBackground>
 
         {iBlocked ? (
           <View style={s.blocked}>
@@ -155,6 +179,8 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
         visible={menu} title={partner.display_name} onClose={() => setMenu(false)}
         items={[
           { label: 'View profile', icon: 'person-outline', onPress: () => navigation.navigate('UserProfile', { profile: partner, conversationId }) },
+          { label: 'Change chat wallpaper', icon: 'image-outline', onPress: chooseWallpaper },
+          ...(wallpaper ? [{ label: 'Remove wallpaper', icon: 'close-circle-outline' as const, onPress: clearWallpaper }] : []),
           { label: iBlocked ? 'Unblock user' : 'Block user', icon: 'ban-outline', onPress: toggleBlock },
           { label: 'Report user', icon: 'flag-outline', onPress: () => navigation.navigate('ReportUser', { profile: partner, conversationId }) },
           { label: 'Delete conversation', icon: 'trash-outline', onPress: removeConversation },
