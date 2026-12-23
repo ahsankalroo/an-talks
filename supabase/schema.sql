@@ -169,25 +169,17 @@ create or replace function public.get_or_create_conversation(other uuid)
 returns uuid language plpgsql security definer set search_path = public as $$
 declare
   me uuid := auth.uid();
-  a uuid; b uuid; conv uuid;
+  a uuid;
+  b uuid;
+  conv uuid;
 begin
   if me is null then raise exception 'not authenticated'; end if;
   if other is null or other = me then raise exception 'invalid user'; end if;
   if not exists (select 1 from public.profiles where id = other) then raise exception 'user not found'; end if;
   if public.is_blocked_between(me, other) then raise exception 'blocked'; end if;
-
   a := least(me, other); b := greatest(me, other);
   select id into conv from public.conversations where user_a = a and user_b = b;
-  if conv is null then
-    insert into public.conversations (user_a, user_b) values (a, b)
-    on conflict (user_a, user_b) do nothing
-    returning id into conv;
-    if conv is null then
-      select id into conv from public.conversations where user_a = a and user_b = b;
-    end if;
-    insert into public.conversation_participants (conversation_id, user_id)
-    values (conv, a), (conv, b) on conflict do nothing;
-  end if;
+  if conv is null then raise exception 'message request required'; end if;
   return conv;
 end $$;
 
