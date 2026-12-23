@@ -201,7 +201,7 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
             inverted
             data={data}
             keyExtractor={(m) => m.client_id + m.sender_id}
-            contentContainerStyle={data.length === 0 ? { flexGrow: 1, paddingBottom: 92 } : { paddingVertical: spacing.sm, paddingBottom: 16 }}
+            contentContainerStyle={data.length === 0 ? { flexGrow: 1, paddingBottom: 16 } : { paddingVertical: spacing.sm, paddingBottom: 16 }}
             onEndReached={chat.loadMore}
             onEndReachedThreshold={0.4}
             keyboardShouldPersistTaps="handled"
