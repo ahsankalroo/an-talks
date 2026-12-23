@@ -16,7 +16,7 @@ type AuthValue = {
   signOut: () => Promise<void>;
   createProfile: (p: { username: string; displayName: string; bio: string; avatarUrl?: string | null }) => Promise<Result>;
   updateProfile: (p: { displayName: string; bio: string; avatarUrl?: string | null }) => Promise<Result>;
-  uploadAvatar: (uri: string) => Promise<Result & { url?: string }>;
+  uploadAvatar: (uri: string, mimeType?: string) => Promise<Result & { url?: string }>;
   isUsernameTaken: (username: string) => Promise<boolean>;
 };
 
@@ -142,7 +142,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { error: null };
   }, [userId]);
 
-  const uploadAvatar: AuthValue['uploadAvatar'] = useCallback(async (uri) => {
+  const uploadAvatar: AuthValue['uploadAvatar'] = useCallback(async (uri, selectedMimeType) => {
     if (!userId) return { error: 'You are signed out.' };
     try {
       // React Native's Blob upload can fail on some Android image-picker URIs.
@@ -150,7 +150,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const response = await fetch(uri);
       if (!response.ok) return { error: 'Could not read the selected picture. Please choose it again.' };
       const file = await response.arrayBuffer();
-      const mime = (response.headers.get('content-type') || 'image/jpeg').split(';')[0].toLowerCase();
+      const mime = (selectedMimeType || response.headers.get('content-type') || 'image/jpeg').split(';')[0].toLowerCase();
       const safeMime = ['image/jpeg', 'image/png', 'image/webp'].includes(mime) ? mime : 'image/jpeg';
       const extension = safeMime === 'image/png' ? 'png' : safeMime === 'image/webp' ? 'webp' : 'jpg';
       const path = `${userId}/${Date.now()}.${extension}`;
