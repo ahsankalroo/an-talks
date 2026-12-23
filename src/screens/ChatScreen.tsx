@@ -81,7 +81,7 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
         <IconButton name="chevron-back" label="Go back" size={26} onPress={() => navigation.goBack()} />
         <Pressable style={s.who} accessibilityRole="button" accessibilityLabel={`View ${partner.display_name}'s profile`}
           onPress={() => navigation.navigate('UserProfile', { profile: partner, conversationId })}>
-          <Avatar name={partner.display_name} size={38} />
+          <Avatar name={partner.display_name} size={38} uri={partner.avatar_url} />
           <View style={{ flex: 1 }}>
             <Text style={s.name} numberOfLines={1}>{partner.display_name}</Text>
             <Text style={s.handle} numberOfLines={1}>@{partner.username}</Text>
