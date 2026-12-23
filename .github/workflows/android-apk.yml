@@ -60,7 +60,7 @@ jobs:
           # Keep the complete supplied blue rounded-square artwork, but scale it
           # down and center it so a generous, even blue margin remains on every side.
           base = Image.new('RGB', (1024, 1024), (5, 143, 234))
-          im.thumbnail((760, 760), Image.Resampling.LANCZOS)
+          im.thumbnail((640, 640), Image.Resampling.LANCZOS)
           base.paste(im, ((1024-im.width)//2, (1024-im.height)//2))
           base.save('assets/antalks-icon.png', 'PNG', optimize=True)
           PY
