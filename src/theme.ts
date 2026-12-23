@@ -9,7 +9,7 @@ export const colors = {
   textMuted: '#8297A8',
   textSecondary: '#B5C6D4',
   text: '#F7FBFF',
-  white: '#F7FBFF',
+  white: '#058FEA', // primary brand fill used by buttons and outgoing bubbles
   blue: '#058FEA',
   blueBright: '#168FF0',
   blueDeep: '#0569B5',
