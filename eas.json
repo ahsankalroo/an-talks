@@ -7,7 +7,7 @@
       "android": { "buildType": "apk" },
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://iaaondzxuomfvequfjay.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_1qP-HHzz4HV-S3R2YzqrWg_I20qzAL7"
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_1qP-HHzz4HV-S3R2YzqrWg_I20qzAL7"
       }
     },
     "production": { "android": { "buildType": "app-bundle" } }
