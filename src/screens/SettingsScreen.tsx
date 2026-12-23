@@ -77,13 +77,13 @@ export function SettingsScreen({ navigation }: NativeStackScreenProps<RootStackP
   </Screen>;
 }
 const s = StyleSheet.create({
-  content: { paddingHorizontal: 16, paddingBottom: 28, gap: 14 },
-  profile: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 18, paddingHorizontal: 8 },
+  content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 34, gap: 16 },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 22, paddingHorizontal: 8 },
   avatarRing: { padding: 4, borderRadius: 50, borderWidth: 2, borderColor: colors.white },
   name: { color: colors.text, fontSize: 22, fontWeight: '700' },
   verified: { color: colors.white, fontSize: 17 },
   handle: { color: colors.textSecondary, fontSize: 14, marginTop: 4 },
   bio: { color: colors.textMuted, fontSize: 14, marginTop: 7 },
   chevron: { color: colors.text, fontSize: 34, paddingHorizontal: 8 },
-  group: { borderRadius: 22, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 1, borderColor: 'rgba(18,227,68,0.12)' },
+  group: { borderRadius: 24, overflow: 'hidden', backgroundColor: '#0B0D0B', borderWidth: 1, borderColor: 'rgba(25,230,75,0.16)' },
 });
