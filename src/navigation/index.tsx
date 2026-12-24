@@ -1,6 +1,8 @@
-import React from 'react';
-import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+import React, { useRef } from 'react';
+import { DarkTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { PostHogProvider } from 'posthog-react-native';
+import { posthog } from '../lib/posthog';
 import { colors } from '../theme';
 import type { RootStackParamList } from '../lib/types';
 import { useAuth } from '../context/AuthContext';
@@ -26,8 +28,19 @@ const theme = {
 /** The navigator is driven by auth state, so signing in/out and finishing profile setup move the user automatically. */
 export function RootNavigator({ showOnboarding }: { showOnboarding: boolean }) {
   const { session, profile } = useAuth();
-  return (
-    <NavigationContainer theme={theme}>
+  const navigationRef = useNavigationContainerRef<RootStackParamList>();
+  const previousScreen = useRef<string | undefined>(undefined);
+
+  // Screen tracking by route name only: route params can hold personal data.
+  const trackScreen = () => {
+    const screen = navigationRef.getCurrentRoute()?.name;
+    if (screen && screen !== previousScreen.current) {
+      posthog?.screen(screen, { previous_screen: previousScreen.current ?? null });
+      previousScreen.current = screen;
+    }
+  };
+
+  const navigator = (
       <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: colors.bg } }}>
         {!session ? (
           <>
@@ -51,6 +64,17 @@ export function RootNavigator({ showOnboarding }: { showOnboarding: boolean }) {
           </>
         )}
       </Stack.Navigator>
+  );
+
+  return (
+    <NavigationContainer ref={navigationRef} theme={theme} onReady={trackScreen} onStateChange={trackScreen}>
+      {posthog ? (
+        <PostHogProvider client={posthog} autocapture={{ captureScreens: false }}>
+          {navigator}
+        </PostHogProvider>
+      ) : (
+        navigator
+      )}
     </NavigationContainer>
   );
 }

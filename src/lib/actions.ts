@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import type { ReportReason } from './types';
+import { posthog } from './posthog';
 
 type Result = { error: string | null };
 
@@ -15,6 +16,7 @@ export async function openConversation(otherId: string): Promise<{ id: string | 
 export async function blockUser(me: string, otherId: string): Promise<Result> {
   const { error } = await supabase.from('blocks').insert({ blocker_id: me, blocked_id: otherId });
   if (error && error.code !== '23505') return { error: 'Could not block this user. Please try again.' };
+  if (!error) posthog?.capture('user_blocked');
   return { error: null };
 }
 
@@ -30,6 +32,7 @@ export async function isBlockedByMe(me: string, otherId: string): Promise<boolea
 
 export async function deleteConversation(conversationId: string): Promise<Result> {
   const { error } = await supabase.rpc('delete_conversation', { conv: conversationId });
+  if (!error) posthog?.capture('conversation_deleted');
   return { error: error ? 'Could not delete this conversation. Please try again.' : null };
 }
 
@@ -37,6 +40,7 @@ export async function reportUser(me: string, reportedId: string, reason: ReportR
   const { error } = await supabase.from('reports').insert({
     reporter_id: me, reported_id: reportedId, reason, details: details.trim().slice(0, 500),
   });
+  if (!error) posthog?.capture('user_reported', { reason, has_details: Boolean(details.trim()) });
   return { error: error ? 'Could not send your report. Please try again.' : null };
 }
 

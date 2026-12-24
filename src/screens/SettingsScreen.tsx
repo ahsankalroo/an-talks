@@ -9,6 +9,7 @@ import type { RootStackParamList } from '../lib/types';
 import { useAuth } from '../context/AuthContext';
 import { registerForPush, unregisterPush } from '../lib/push';
 import { APP_FONT_KEY, APP_FONTS, applyAppFont } from '../lib/font';
+import { posthog } from '../lib/posthog';
 
 const PUSH_KEY = 'antalks.push.enabled';
 export function SettingsScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Settings'>) {
@@ -27,9 +28,9 @@ export function SettingsScreen({ navigation }: NativeStackScreenProps<RootStackP
     if (on) {
       const result = await registerForPush(me);
       if (!result.token) { Alert.alert('Notifications unavailable', result.error ?? 'Could not enable notifications.'); return; }
-      token.current = result.token; setPush(true); await AsyncStorage.setItem(PUSH_KEY, '1');
+      token.current = result.token; setPush(true); posthog?.capture('push_notifications_enabled'); await AsyncStorage.setItem(PUSH_KEY, '1');
     } else {
-      await unregisterPush(me, token.current); token.current = null; setPush(false); await AsyncStorage.setItem(PUSH_KEY, '0');
+      await unregisterPush(me, token.current); token.current = null; setPush(false); posthog?.capture('push_notifications_disabled'); await AsyncStorage.setItem(PUSH_KEY, '0');
     }
   };
   const chooseFont = () => Alert.alert('App font', 'Choose a font style for the whole app.', [

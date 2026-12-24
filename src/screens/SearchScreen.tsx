@@ -9,6 +9,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { openConversation, sendMessageRequest } from '../lib/actions';
 import { sanitizeQuery } from '../lib/validation';
+import { posthog } from '../lib/posthog';
 
 export function SearchScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Search'>) {
   const { session } = useAuth();
@@ -50,6 +51,7 @@ export function SearchScreen({ navigation }: NativeStackScreenProps<RootStackPar
       else Alert.alert('Cannot open chat', chat.error ?? 'Please try again.');
       return;
     }
+    posthog?.capture('message_request_sent', { source: 'search' });
     Alert.alert('Request sent', `Your message request was sent to @${p.username}. They can accept or delete it.`);
   };
 

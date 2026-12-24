@@ -3,6 +3,7 @@ import { Linking } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { posthog, syncPostHogUser } from '../lib/posthog';
 import type { Profile } from '../lib/types';
 import { normalizeUsername } from '../lib/validation';
 
@@ -64,10 +65,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const linkSub = Linking.addEventListener('url', ({ url }) => { void handleAuthUrl(url); });
     Linking.getInitialURL().then(handleAuthUrl).catch(() => undefined);
     supabase.auth.getSession().then(({ data }) => {
+      posthog?.logger.info('auth session restore completed', { signed_in: Boolean(data.session) });
       setSession(data.session);
       setSessionReady(true);
     }).catch(() => setSessionReady(true));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    // Fires for the restored session, login, signup, the email link and logout, so identity is synced only here.
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+      syncPostHogUser(s?.user ?? null);
+      setSession(s);
+    });
     return () => { sub.subscription.unsubscribe(); linkSub.remove(); };
   }, []);
 
@@ -90,6 +96,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => { cancelled = true; };
   }, [userId, sessionReady]);
 
+  useEffect(() => {
+    if (profile) posthog?.setPersonProperties({ username: profile.username, name: profile.display_name });
+  }, [profile]);
+
   const signUp: AuthValue['signUp'] = useCallback(async (email, password) => {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(), password,
@@ -97,15 +107,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
     if (error) return { error: friendlyAuthError(error.message) };
     if (!data.session) return { error: 'Email verification is still enabled. Turn off Confirm email in Supabase Auth settings, then try again.' };
+    posthog?.capture('signed_up');
     return { error: null };
   }, []);
 
   const signIn: AuthValue['signIn'] = useCallback(async (email, password) => {
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (!error) posthog?.capture('logged_in');
     return { error: error ? friendlyAuthError(error.message) : null };
   }, []);
 
   const signOut = useCallback(async () => {
+    // Captured first: PostHog resets the identity as soon as the session ends.
+    posthog?.capture('logged_out');
     await supabase.removeAllChannels();
     await supabase.auth.signOut();
     setProfile(null);
@@ -127,8 +141,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }).select('*').single();
     if (error) {
       if (error.code === '23505') return { error: 'That username is already taken.' };
+      posthog?.logger.error('profile creation failed', { error_code: error.code || 'unknown' });
       return { error: 'Could not save your profile. Please try again.' };
     }
+    posthog?.capture('profile_created', { has_avatar: Boolean(avatarUrl), has_bio: Boolean(bio.trim()) });
     setProfile(data as Profile);
     return { error: null };
   }, [userId]);
