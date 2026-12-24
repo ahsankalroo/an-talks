@@ -52,16 +52,16 @@ export function MessageBubble({ message, mine, onRetry, onLongPress, onReply, re
 }
 
 const s = StyleSheet.create({
-  wrap: { paddingHorizontal: spacing.md, marginVertical: 2 },
+  wrap: { paddingHorizontal: spacing.md, marginVertical: 1 },
   wrapMine: { alignItems: 'flex-end' },
   wrapTheirs: { alignItems: 'flex-start' },
-  bubble: { maxWidth: '82%', paddingHorizontal: 14, paddingTop: 9, paddingBottom: 6, borderRadius: radius.lg },
+  bubble: { maxWidth: '78%', paddingHorizontal: 11, paddingTop: 7, paddingBottom: 5, borderRadius: 20 },
   mine: { backgroundColor: colors.white, borderBottomRightRadius: 6 },
   theirs: { backgroundColor: colors.surfaceRaised, borderBottomLeftRadius: 6 },
-  text: { ...type.body, fontSize: 16 },
+  text: { ...type.body, fontSize: 15, lineHeight: 20 },
   replyQuote: { borderLeftWidth: 3, borderLeftColor: colors.textMuted, backgroundColor: 'rgba(0,0,0,0.08)', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 5, marginBottom: 6 },
   replyQuoteText: { color: colors.textSecondary, fontSize: 12 },
-  meta: { flexDirection: 'row', alignSelf: 'flex-end', alignItems: 'center', gap: 4, marginTop: 2 },
+  meta: { flexDirection: 'row', alignSelf: 'flex-end', alignItems: 'center', gap: 4, marginTop: 1 },
   metaText: { ...type.tiny },
   receipt: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   failed: { color: colors.textMuted, ...type.tiny, marginTop: 4 },
