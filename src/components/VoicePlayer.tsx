@@ -78,11 +78,11 @@ export function VoicePlayer({ message, mine }: { message: Message; mine: boolean
 }
 
 const s = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minWidth: 190 },
-  btn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  mid: { flex: 1, gap: 6 },
-  track: { height: 4, borderRadius: 2, overflow: 'hidden' },
-  fill: { height: 4, borderRadius: 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 9, width: 164, maxWidth: '100%' },
+  btn: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  mid: { flex: 1, gap: 4 },
+  track: { height: 3, borderRadius: 2, overflow: 'hidden' },
+  fill: { height: 3, borderRadius: 2 },
   time: { ...type.tiny, fontVariant: ['tabular-nums'] },
   err: { ...type.tiny, marginTop: 6 },
 });
