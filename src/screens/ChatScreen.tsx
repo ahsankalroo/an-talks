@@ -178,18 +178,18 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
     <Screen>
       <View style={s.header}>
         <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigation.goBack()} style={s.headerButton}>
-          <Ionicons name="chevron-back" size={22} color={colors.text} />
+          <Ionicons name="chevron-back" size={18} color={colors.text} />
         </Pressable>
         <Pressable style={s.who} accessibilityRole="button" accessibilityLabel={`View ${partner.display_name}'s profile`}
           onPress={() => navigation.navigate('UserProfile', { profile: partner, conversationId })}>
-          <Avatar name={partner.display_name} size={34} uri={partner.avatar_url} />
+          <Avatar name={partner.display_name} size={30} uri={partner.avatar_url} />
           <View style={{ flex: 1 }}>
             <Text style={s.name} numberOfLines={1}>{localName}</Text>
             <Text style={s.handle} numberOfLines={1}>@{partner.username}</Text>
           </View>
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="More options" onPress={() => setMenu(true)} style={s.headerButton}>
-          <Ionicons name="ellipsis-vertical" size={20} color={colors.text} />
+          <Ionicons name="ellipsis-vertical" size={17} color={colors.text} />
         </Pressable>
       </View>
 
@@ -335,28 +335,28 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
 }
 
 const s = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8 },
-  headerButton: { width: 42, height: 42, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(12,20,16,0.78)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' },
-  who: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 48, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 25, backgroundColor: 'rgba(12,20,16,0.78)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 12, marginTop: 7, marginBottom: 5, paddingHorizontal: 7, paddingVertical: 5, borderRadius: 24, backgroundColor: 'rgba(8,8,8,0.94)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' },
+  headerButton: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(8,8,8,0.94)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' },
+  who: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 38, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 20, backgroundColor: 'rgba(12,20,16,0.78)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' },
   name: { color: colors.text, ...type.heading },
   handle: { color: colors.textMuted, ...type.tiny },
   day: { alignSelf: 'center', color: colors.textMuted, ...type.tiny, marginVertical: spacing.md, paddingHorizontal: 12, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.surface, overflow: 'hidden' },
   floatingWrap: { marginHorizontal: 12, marginBottom: 8, borderRadius: 28, backgroundColor: 'transparent', borderWidth: 0, overflow: 'visible' },
-  emojiPanel: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.md, backgroundColor: '#071008', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(18,227,68,0.35)' },
-  emojiSearch: { color: colors.text, backgroundColor: '#102016', borderRadius: 18, paddingHorizontal: 14, height: 38, marginBottom: 8 },
+  emojiPanel: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.md, backgroundColor: '#101010', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(18,227,68,0.35)' },
+  emojiSearch: { color: colors.text, backgroundColor: '#242424', borderRadius: 18, paddingHorizontal: 14, height: 38, marginBottom: 8 },
   emojiCategories: { gap: 6, paddingBottom: 8 },
   emojiCategory: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: '#102016' },
-  emojiCategoryActive: { backgroundColor: '#12E344' },
+  emojiCategoryActive: { backgroundColor: '#555555' },
   emojiCategoryText: { color: '#FFFFFF', fontSize: 12 },
   emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 8 },
   emoji: { fontSize: 25, padding: 3 },
-  replyComposer: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 7, marginBottom: 6, borderRadius: 16, backgroundColor: 'rgba(10,18,14,0.82)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' },
+  replyComposer: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 7, marginBottom: 6, borderRadius: 16, backgroundColor: 'rgba(12,12,12,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' },
   replyTitle: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   replyBody: { color: '#B5B5B5', fontSize: 12, marginTop: 2 },
-  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 5, paddingHorizontal: 8, paddingVertical: 6, minHeight: 52, borderRadius: 28, backgroundColor: 'rgba(10,18,14,0.88)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
-  composerIcon: { width: 34, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  input: { flex: 1, color: colors.text, fontSize: 15, paddingHorizontal: 5, paddingVertical: 8, minHeight: 38, maxHeight: 112, textAlignVertical: 'center' },
-  sendBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#12E344', alignItems: 'center', justifyContent: 'center', marginBottom: 1 },
+  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 5, paddingHorizontal: 8, paddingVertical: 6, minHeight: 44, borderRadius: 23, backgroundColor: 'rgba(12,12,12,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
+  composerIcon: { width: 30, height: 34, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, color: colors.text, fontSize: 14, paddingHorizontal: 4, paddingVertical: 6, minHeight: 32, maxHeight: 96, textAlignVertical: 'center' },
+  sendBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#F2F2F2', alignItems: 'center', justifyContent: 'center', marginBottom: 1 },
   blocked: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.lg, padding: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   blockedText: { color: colors.textMuted, ...type.body },
   unblock: { color: colors.text, fontWeight: '700', fontSize: 15 },
