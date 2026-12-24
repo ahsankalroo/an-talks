@@ -4,7 +4,7 @@
     "slug": "an-talks-",
     "version": "1.0.6",
     "orientation": "portrait",
-    "icon": "./assets/antalks-icon.png",
+    "icon": "./assets/logo.png",
     "userInterfaceStyle": "automatic",
     "scheme": "antalks",
     "splash": {
@@ -14,7 +14,7 @@
       "package": "com.antalks.app",
       "versionCode": 6,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/antalks-icon.png",
+        "foregroundImage": "./assets/logo.png",
         "backgroundColor": "#12E344"
       },
       "permissions": [
