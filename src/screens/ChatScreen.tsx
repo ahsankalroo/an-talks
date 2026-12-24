@@ -335,9 +335,9 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
 }
 
 const s = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 12, marginTop: 7, marginBottom: 5, paddingHorizontal: 7, paddingVertical: 5, borderRadius: 24, backgroundColor: 'rgba(8,8,8,0.94)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' },
-  headerButton: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(8,8,8,0.94)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' },
-  who: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 38, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 20, backgroundColor: 'rgba(8,8,8,0.94)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 12, marginTop: 7, marginBottom: 5, paddingHorizontal: 7, paddingVertical: 5, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
+  headerButton: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
+  who: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 38, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
   name: { color: colors.text, ...type.heading },
   handle: { color: colors.textMuted, ...type.tiny },
   day: { alignSelf: 'center', color: colors.textMuted, ...type.tiny, marginVertical: spacing.md, paddingHorizontal: 12, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.surface, overflow: 'hidden' },
@@ -350,10 +350,10 @@ const s = StyleSheet.create({
   emojiCategoryText: { color: '#FFFFFF', fontSize: 12 },
   emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 8 },
   emoji: { fontSize: 25, padding: 3 },
-  replyComposer: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 7, marginBottom: 6, borderRadius: 16, backgroundColor: 'rgba(12,12,12,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' },
+  replyComposer: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 7, marginBottom: 6, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
   replyTitle: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   replyBody: { color: '#B5B5B5', fontSize: 12, marginTop: 2 },
-  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 5, paddingHorizontal: 8, paddingVertical: 6, minHeight: 44, borderRadius: 23, backgroundColor: 'rgba(12,12,12,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
+  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 5, paddingHorizontal: 8, paddingVertical: 6, minHeight: 44, borderRadius: 23, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.20)' },
   composerIcon: { width: 30, height: 34, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, color: colors.text, fontSize: 14, paddingHorizontal: 4, paddingVertical: 6, minHeight: 32, maxHeight: 96, textAlignVertical: 'center' },
   sendBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#F2F2F2', alignItems: 'center', justifyContent: 'center', marginBottom: 1 },
