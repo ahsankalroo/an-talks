@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { supabase } from '../lib/supabase';
-import { colors, spacing, type } from '../theme';
+import { colors, type } from '../theme';
 import { formatDuration } from '../lib/format';
 import type { Message } from '../lib/types';
 
