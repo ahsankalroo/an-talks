@@ -177,16 +177,20 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
   return (
     <Screen>
       <View style={s.header}>
-        <IconButton name="chevron-back" label="Go back" size={26} onPress={() => navigation.goBack()} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigation.goBack()} style={s.headerButton}>
+          <Ionicons name="chevron-back" size={22} color={colors.text} />
+        </Pressable>
         <Pressable style={s.who} accessibilityRole="button" accessibilityLabel={`View ${partner.display_name}'s profile`}
           onPress={() => navigation.navigate('UserProfile', { profile: partner, conversationId })}>
-          <Avatar name={partner.display_name} size={38} uri={partner.avatar_url} />
+          <Avatar name={partner.display_name} size={34} uri={partner.avatar_url} />
           <View style={{ flex: 1 }}>
             <Text style={s.name} numberOfLines={1}>{localName}</Text>
             <Text style={s.handle} numberOfLines={1}>@{partner.username}</Text>
           </View>
         </Pressable>
-        <IconButton name="ellipsis-vertical" label="More options" onPress={() => setMenu(true)} />
+        <Pressable accessibilityRole="button" accessibilityLabel="More options" onPress={() => setMenu(true)} style={s.headerButton}>
+          <Ionicons name="ellipsis-vertical" size={20} color={colors.text} />
+        </Pressable>
       </View>
 
       {!chat.online ? <Banner text="You're offline. Reconnecting…" /> : null}
@@ -242,22 +246,23 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
             <Pressable onPress={() => setReplyMessage(null)}><Ionicons name="close-circle" size={22} color={colors.textSecondary} /></Pressable>
           </View> : null}
           <View style={s.composer}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Open emoji picker" onPress={() => { Keyboard.dismiss(); setEmojiOpen((v) => !v); }} style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="happy-outline" size={25} color={colors.textSecondary} />
+            <Pressable accessibilityRole="button" accessibilityLabel="Open emoji picker" onPress={() => { Keyboard.dismiss(); setEmojiOpen((v) => !v); }} style={s.composerIcon}>
+              <Ionicons name="happy-outline" size={21} color={colors.textSecondary} />
             </Pressable>
-            <View style={s.inputWrap}>
-              <TextInput
-                value={text} onChangeText={setText} multiline maxLength={4000}
-                placeholder="Message" placeholderTextColor={colors.textMuted}
-                accessibilityLabel="Message input" style={s.input} onFocus={() => setEmojiOpen(false)} />
-            </View>
+            <TextInput
+              value={text} onChangeText={setText} multiline maxLength={4000}
+              placeholder="Message" placeholderTextColor={colors.textMuted}
+              accessibilityLabel="Message input" style={s.input} onFocus={() => setEmojiOpen(false)} />
+            <Pressable accessibilityRole="button" accessibilityLabel="Attachments (not available yet)" onPress={() => Alert.alert('Attachments', 'Image and file sharing is not available yet.')} style={s.composerIcon}>
+              <Ionicons name="attach" size={21} color={colors.textSecondary} />
+            </Pressable>
             {hasText ? (
               <Pressable accessibilityRole="button" accessibilityLabel="Send message" onPress={send} style={s.sendBtn}>
-                <Ionicons name="arrow-up" size={22} color={colors.onWhite} />
+                <Ionicons name="arrow-up" size={19} color={colors.onWhite} />
               </Pressable>
             ) : (
               <Pressable accessibilityRole="button" accessibilityLabel="Record voice message" onPress={() => setRecording(true)} style={s.sendBtn}>
-                <Ionicons name="mic" size={22} color={colors.onWhite} />
+                <Ionicons name="mic" size={19} color={colors.onWhite} />
               </Pressable>
             )}
           </View>
@@ -330,12 +335,13 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<RootSta
 }
 
 const s = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', height: 60, paddingHorizontal: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  who: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8 },
+  headerButton: { width: 42, height: 42, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(12,20,16,0.78)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' },
+  who: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 48, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 25, backgroundColor: 'rgba(12,20,16,0.78)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' },
   name: { color: colors.text, ...type.heading },
   handle: { color: colors.textMuted, ...type.tiny },
   day: { alignSelf: 'center', color: colors.textMuted, ...type.tiny, marginVertical: spacing.md, paddingHorizontal: 12, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.surface, overflow: 'hidden' },
-  floatingWrap: { marginHorizontal: 12, marginBottom: 8, borderRadius: 30, backgroundColor: 'rgba(5,12,7,0.98)', borderWidth: 1, borderColor: 'rgba(18,227,68,0.42)', overflow: 'hidden' },
+  floatingWrap: { marginHorizontal: 12, marginBottom: 8, borderRadius: 28, backgroundColor: 'transparent', borderWidth: 0, overflow: 'visible' },
   emojiPanel: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.md, backgroundColor: '#071008', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(18,227,68,0.35)' },
   emojiSearch: { color: colors.text, backgroundColor: '#102016', borderRadius: 18, paddingHorizontal: 14, height: 38, marginBottom: 8 },
   emojiCategories: { gap: 6, paddingBottom: 8 },
@@ -344,13 +350,13 @@ const s = StyleSheet.create({
   emojiCategoryText: { color: '#FFFFFF', fontSize: 12 },
   emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 8 },
   emoji: { fontSize: 25, padding: 3 },
-  replyComposer: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(255,255,255,0.18)' },
+  replyComposer: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 7, marginBottom: 6, borderRadius: 16, backgroundColor: 'rgba(10,18,14,0.82)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' },
   replyTitle: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   replyBody: { color: '#B5B5B5', fontSize: 12, marginTop: 2 },
-  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  inputWrap: { flex: 1, backgroundColor: '#101F2D', borderRadius: 24, paddingHorizontal: 16, minHeight: 46, maxHeight: 140, justifyContent: 'center' },
-  input: { color: colors.text, fontSize: 16, paddingVertical: 10, maxHeight: 130 },
-  sendBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#12E344', alignItems: 'center', justifyContent: 'center' },
+  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 5, paddingHorizontal: 8, paddingVertical: 6, minHeight: 52, borderRadius: 28, backgroundColor: 'rgba(10,18,14,0.88)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
+  composerIcon: { width: 34, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, color: colors.text, fontSize: 15, paddingHorizontal: 5, paddingVertical: 8, minHeight: 38, maxHeight: 112, textAlignVertical: 'center' },
+  sendBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#12E344', alignItems: 'center', justifyContent: 'center', marginBottom: 1 },
   blocked: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.lg, padding: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   blockedText: { color: colors.textMuted, ...type.body },
   unblock: { color: colors.text, fontWeight: '700', fontSize: 15 },
