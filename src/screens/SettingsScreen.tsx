@@ -64,7 +64,7 @@ export function SettingsScreen({ navigation }: NativeStackScreenProps<RootStackP
         <Row icon="person-add" label="Invite a Friend" value="Share AN TALKS" onPress={() => Alert.alert('Invite a Friend', 'Invite sharing will be added in a future update.')} />
       </View>
       <View style={s.group}>
-        <Row icon="color-palette" label="Appearance" value="Dark mode · green theme" onPress={chooseFont} />
+        <Row icon="color-palette" label="Appearance" value="Dark mode · black and white" onPress={chooseFont} />
         <Row icon="language" label="Language" value="English (System Default)" onPress={() => Alert.alert('Language', 'More language options will be added in a future update.')} />
         <Row icon="ban-outline" label="Blocked Contacts" value="Manage blocked users" onPress={() => navigation.navigate('BlockedUsers')} />
       </View>
@@ -85,5 +85,5 @@ const s = StyleSheet.create({
   handle: { color: colors.textSecondary, fontSize: 14, marginTop: 4 },
   bio: { color: colors.textMuted, fontSize: 14, marginTop: 7 },
   chevron: { color: colors.text, fontSize: 34, paddingHorizontal: 8 },
-  group: { borderRadius: 22, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 1, borderColor: 'rgba(18,227,68,0.12)' },
+  group: { borderRadius: 22, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' },
 });
