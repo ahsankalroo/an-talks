@@ -8,7 +8,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ActionMenu } from '../components/ActionMenu';
 import { MessageBubble } from '../components/MessageBubble';
 import { VoiceRecorderBar } from '../components/VoiceRecorderBar';
-import { Avatar, Banner, EmptyState, IconButton, Loading, Screen } from '../components/ui';
+import { Avatar, Banner, EmptyState, Loading, Screen } from '../components/ui';
 import { colors, radius, spacing, type } from '../theme';
 import type { Message, RootStackParamList } from '../lib/types';
 import { useAuth } from '../context/AuthContext';
