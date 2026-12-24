@@ -6,6 +6,7 @@ import { colors, spacing, type } from '../theme';
 import type { IncomingMessageRequest, Profile, RootStackParamList } from '../lib/types';
 import { supabase } from '../lib/supabase';
 import { respondMessageRequest } from '../lib/actions';
+import { posthog } from '../lib/posthog';
 
 export function MessageRequestsScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'MessageRequests'>) {
   const [items, setItems] = useState<IncomingMessageRequest[]>([]);
@@ -45,6 +46,7 @@ export function MessageRequestsScreen({ navigation }: NativeStackScreenProps<Roo
     const result = await respondMessageRequest(item.id,accept);
     setBusy(null);
     if (result.error) { Alert.alert('Error',result.error); return; }
+    posthog?.capture(accept ? 'message_request_accepted' : 'message_request_declined');
     setItems((current) => current.filter((r) => r.id !== item.id));
     if (accept && result.conversationId) {
       navigation.navigate('Chat',{conversationId:result.conversationId,partner:item.profile});

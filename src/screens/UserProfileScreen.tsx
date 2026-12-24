@@ -7,6 +7,7 @@ import type { Profile, RootStackParamList } from '../lib/types';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { blockUser, isBlockedByMe, openConversation, sendMessageRequest, unblockUser } from '../lib/actions';
+import { posthog } from '../lib/posthog';
 
 export function UserProfileScreen({ route, navigation }: NativeStackScreenProps<RootStackParamList, 'UserProfile'>) {
   const { session } = useAuth();
@@ -35,6 +36,7 @@ export function UserProfileScreen({ route, navigation }: NativeStackScreenProps<
       else Alert.alert('Cannot open chat', chat.error ?? 'Please try again.');
       return;
     }
+    posthog?.capture('message_request_sent', { source: 'profile' });
     Alert.alert('Request sent', `Your message request was sent to @${profile.username}. They can accept or delete it.`);
   };
 

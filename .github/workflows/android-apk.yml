@@ -23,6 +23,8 @@ jobs:
     env:
       EXPO_PUBLIC_SUPABASE_URL: https://iaaondzxuomfvequfjay.supabase.co
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_1qP-HHzz4HV-S3R2YzqrWg_I20qzAL7
+      POSTHOG_PROJECT_TOKEN: phc_vTruz9FyPsMQHwdLAURcG7oWfxX5AbZX3zXptrLAJuky
+      POSTHOG_HOST: https://us.i.posthog.com
     steps:
       - name: Checkout source
         uses: actions/checkout@v4

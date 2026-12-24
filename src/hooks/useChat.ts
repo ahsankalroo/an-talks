@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 import type { Message } from '../lib/types';
 import { mergeMessages } from '../lib/messages';
 import { validateMessageBody } from '../lib/validation';
+import { posthog } from '../lib/posthog';
 
 const PAGE = 40;
 type VoiceDraft = { uri: string; durationMs: number };
@@ -78,9 +79,11 @@ export function useChat(conversationId: string, me: string) {
     }).select('*').single();
     if (err) {
       if (err.code === '23505') { await fetchLatest(); return null; }
+      posthog?.logger.warn('message insert failed', { kind: m.kind, error_code: err.code || 'unknown' });
       return friendlySendError(err.code);
     }
     apply([data as Message]);
+    posthog?.capture('message_sent', { kind: m.kind, is_reply: Boolean(m.reply_to), voice_duration_ms: m.voice_duration_ms });
     void supabase.functions.invoke('notify', { body: { messageId: (data as Message).id } });
     return null;
   }, [conversationId, me, apply, fetchLatest]);
@@ -92,7 +95,11 @@ export function useChat(conversationId: string, me: string) {
     inFlight.current.add(client_id);
     const local = existing ? { ...existing, pending: true, failed: false } : optimistic({ client_id, kind: 'text', body: raw.trim(), reply_to: replyTo ?? null });
     apply([local]);
-    try { const err = await insertMessage(local); if (err) apply([{ ...local, pending: false, failed: true }]); return err; }
+    try {
+      const err = await insertMessage(local);
+      if (err) { apply([{ ...local, pending: false, failed: true }]); posthog?.capture('message_send_failed', { kind: 'text', is_retry: Boolean(existing) }); }
+      return err;
+    }
     finally { inFlight.current.delete(client_id); }
   }, [apply, insertMessage, optimistic]);
 
@@ -104,11 +111,18 @@ export function useChat(conversationId: string, me: string) {
     voiceDrafts.current.set(client_id, draft);
     const local = existing ? { ...existing, pending: true, failed: false } : optimistic({ client_id, kind: 'voice', voice_path: path, voice_duration_ms: Math.max(1, Math.round(draft.durationMs)), reply_to: replyTo ?? null });
     apply([local]);
-    const fail = (msg: string) => { apply([{ ...local, pending: false, failed: true }]); return msg; };
+    const fail = (msg: string) => {
+      apply([{ ...local, pending: false, failed: true }]);
+      posthog?.capture('message_send_failed', { kind: 'voice', is_retry: Boolean(existing) });
+      return msg;
+    };
     try {
       const res = await fetch(draft.uri); const bytes = await res.arrayBuffer();
       const { error: upErr } = await supabase.storage.from('voice-messages').upload(path, bytes, { contentType: 'audio/mp4', upsert: false });
-      if (upErr && !/already exists|duplicate/i.test(upErr.message)) return fail('Voice message not sent. Upload failed. Tap to retry.');
+      if (upErr && !/already exists|duplicate/i.test(upErr.message)) {
+        posthog?.logger.warn('voice message upload failed', { is_retry: Boolean(existing) });
+        return fail('Voice message not sent. Upload failed. Tap to retry.');
+      }
       const err = await insertMessage(local); if (err) return fail(err);
       voiceDrafts.current.delete(client_id); return null;
     } catch { return fail('Voice message not sent. Check your connection and tap to retry.'); }

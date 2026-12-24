@@ -6,6 +6,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Button, Screen } from '../components/ui';
 import { colors, spacing, type } from '../theme';
 import type { RootStackParamList } from '../lib/types';
+import { posthog } from '../lib/posthog';
 
 export const ONBOARDED_KEY = 'antalks.onboarded.v1';
 
@@ -25,6 +26,7 @@ export function OnboardingScreen({ navigation }: NativeStackScreenProps<RootStac
 
   const finish = async (to: 'Register' | 'Login') => {
     try { await AsyncStorage.setItem(ONBOARDED_KEY, '1'); } catch { /* non-fatal */ }
+    posthog?.capture('onboarding_completed', { destination: to === 'Register' ? 'register' : 'login' });
     navigation.replace(to);
   };
 
