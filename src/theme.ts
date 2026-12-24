@@ -1,20 +1,20 @@
-// AN TALKS design system: midnight black with a clear electric-blue identity.
+// AN TALKS design system: monochrome black and white.
 export const colors = {
   black: '#020503',
   bg: '#030805',
-  surface: '#09120B',
-  surfaceRaised: '#111D13',
-  border: '#1B3320',
-  borderStrong: '#285333',
-  textMuted: '#8BA18F',
-  textSecondary: '#BBD0BE',
-  text: '#F7FBFF',
-  white: '#12E344', // primary brand fill used by buttons and outgoing bubbles
-  blue: '#058FEA',
-  blueBright: '#28F05A',
-  blueDeep: '#07952D',
-  onWhite: '#FFFFFF',
-  onBlue: '#FFFFFF',
+  surface: '#101010',
+  surfaceRaised: '#1A1A1A',
+  border: '#303030',
+  borderStrong: '#454545',
+  textMuted: '#929292',
+  textSecondary: '#C2C2C2',
+  text: '#FFFFFF',
+  white: '#F2F2F2', // monochrome primary fill
+  blue: '#BDBDBD',
+  blueBright: '#FFFFFF',
+  blueDeep: '#777777',
+  onWhite: '#050505',
+  onBlue: '#050505',
   overlay: 'rgba(0,0,0,0.76)',
 } as const;
 

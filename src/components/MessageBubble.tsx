@@ -9,7 +9,7 @@ import { VoicePlayer } from './VoicePlayer';
 
 function Receipt({ message }: { message: Message }) {
   const st = receiptState(message);
-  const c = colors.onWhite;
+  const c = colors.text;
   const label = { sending: 'Sending', failed: 'Failed', sent: 'Sent', delivered: 'Delivered', read: 'Read' }[st];
   const icon = st === 'sending' ? 'time-outline' : st === 'failed' ? 'alert-circle-outline' : st === 'sent' ? 'checkmark' : 'checkmark-done';
   return <View style={s.receipt} accessible accessibilityLabel={label}>
@@ -39,9 +39,9 @@ export function MessageBubble({ message, mine, onRetry, onLongPress, onReply, re
       style={[s.bubble, mine ? s.mine : s.theirs, failed && { borderWidth: 1, borderColor: colors.textMuted }]}>
       {replyMessage ? <View style={s.replyQuote}><Text numberOfLines={1} style={s.replyQuoteText}>{replyMessage.kind === 'voice' ? '🎙 Voice message' : replyMessage.body}</Text></View> : null}
       {message.kind === 'voice' ? <VoicePlayer message={message} mine={mine} />
-        : <Text style={[s.text, { color: mine ? colors.onWhite : colors.text }]}>{message.body}</Text>}
+        : <Text style={[s.text, { color: mine ? colors.text : colors.text }]}>{message.body}</Text>}
       <View style={s.meta}>
-        <Text style={[s.metaText, { color: mine ? colors.onWhite : colors.textMuted, opacity: mine ? 0.55 : 1 }]}>
+        <Text style={[s.metaText, { color: mine ? colors.text : colors.textMuted, opacity: mine ? 0.55 : 1 }]}>
           {formatClock(message.created_at)}{message.edited_at ? ' · edited' : ''}
         </Text>
         {mine ? <Receipt message={message} /> : null}
@@ -52,16 +52,16 @@ export function MessageBubble({ message, mine, onRetry, onLongPress, onReply, re
 }
 
 const s = StyleSheet.create({
-  wrap: { paddingHorizontal: spacing.md, marginVertical: 2 },
+  wrap: { paddingHorizontal: spacing.md, marginVertical: 1 },
   wrapMine: { alignItems: 'flex-end' },
   wrapTheirs: { alignItems: 'flex-start' },
-  bubble: { maxWidth: '82%', paddingHorizontal: 14, paddingTop: 9, paddingBottom: 6, borderRadius: radius.lg },
-  mine: { backgroundColor: colors.white, borderBottomRightRadius: 6 },
-  theirs: { backgroundColor: colors.surfaceRaised, borderBottomLeftRadius: 6 },
-  text: { ...type.body, fontSize: 16 },
+  bubble: { maxWidth: '78%', paddingHorizontal: 9, paddingTop: 5, paddingBottom: 4, borderRadius: 16 },
+  mine: { backgroundColor: 'rgba(255,255,255,0.16)', borderColor: 'rgba(255,255,255,0.28)', borderWidth: 1, borderBottomRightRadius: 6 },
+  theirs: { backgroundColor: 'rgba(255,255,255,0.07)', borderColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderBottomLeftRadius: 6 },
+  text: { ...type.body, fontSize: 14, lineHeight: 18 },
   replyQuote: { borderLeftWidth: 3, borderLeftColor: colors.textMuted, backgroundColor: 'rgba(0,0,0,0.08)', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 5, marginBottom: 6 },
   replyQuoteText: { color: colors.textSecondary, fontSize: 12 },
-  meta: { flexDirection: 'row', alignSelf: 'flex-end', alignItems: 'center', gap: 4, marginTop: 2 },
+  meta: { flexDirection: 'row', alignSelf: 'flex-end', alignItems: 'center', gap: 4, marginTop: 1 },
   metaText: { ...type.tiny },
   receipt: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   failed: { color: colors.textMuted, ...type.tiny, marginTop: 4 },
